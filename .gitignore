@@ -9,3 +9,4 @@ public/uploads/*
 !public/uploads/.gitkeep
 *.log
 .DS_Store
+storage/backups/
