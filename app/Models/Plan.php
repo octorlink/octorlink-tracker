@@ -9,7 +9,17 @@ use App\Core\DB;
  */
 class Plan
 {
-    const VEHICLE_TYPES = ['todos' => 'Carro e moto', 'carro' => 'Carro', 'moto' => 'Moto', 'frota' => 'Frota'];
+    const VEHICLE_TYPES = [
+        'todos' => 'Carro e moto', 'carro' => 'Carro', 'moto' => 'Moto', 'frota' => 'Frota',
+        'linha-pesada' => 'Linha pesada (caminhões)', 'bike-eletrica' => 'Bicicleta elétrica', 'moto-eletrica' => 'Moto elétrica',
+        'pessoas' => 'Pessoas (idosos)', 'infantil' => 'Infantil', 'pets' => 'Pets', 'objetos' => 'Objetos',
+    ];
+
+    /** Ícone (emoji) de cada categoria nos cards de planos. */
+    const VEHICLE_EMOJI = [
+        'todos' => '📍', 'carro' => '🚗', 'moto' => '🏍️', 'frota' => '🚚', 'linha-pesada' => '🚛', 'bike-eletrica' => '🚲',
+        'moto-eletrica' => '🛵', 'pessoas' => '🧓', 'infantil' => '🧒', 'pets' => '🐶', 'objetos' => '🎒',
+    ];
     const STATUSES = ['published' => 'Publicado', 'draft' => 'Rascunho', 'inactive' => 'Inativo'];
 
     /** Planos publicados para exibir no site, filtrados por tipo de veículo. */
@@ -49,7 +59,7 @@ class Plan
         foreach ($plans as &$p) {
             $p['benefits'] = $map[$p['id']] ?? [];
             $p['promo_active'] = self::promoActive($p);
-            $p['price_current'] = $p['promo_active'] ? (float) $p['price_promo'] : (float) $p['price_monthly'];
+            $p['price_current'] = $p['promo_active'] ? (float) $p['price_promo'] : (($p['price_monthly'] === null || $p['price_monthly'] === '') ? null : (float) $p['price_monthly']);
         }
         return $plans;
     }
@@ -77,7 +87,9 @@ class Plan
             $inst = [];
             $instFiber = [];
             foreach ($plans as $p) {
-                $regular[] = $p['price_current'];
+                if ($p['price_current'] !== null) {
+                    $regular[] = $p['price_current'];
+                }
                 if ($p['install_fee'] !== null && $p['install_fee'] !== '') {
                     $inst[] = (float) $p['install_fee'];
                 }

@@ -83,13 +83,27 @@ $favicon = media_url(setting('favicon_id')) ?: '/assets/img/icon-512.png';
       <img src="<?= e(logo_url(false, 'light')) ?>" alt="<?= e($siteName) ?>" width="228" height="32" loading="lazy">
       <p><?= e(t('footer.about')) ?></p>
     </div>
+    <?php
+      // Links internos para SEO: páginas de serviço e páginas por cidade publicadas
+      $footerPages = App\Core\DB::all("SELECT slug, title FROM pages WHERE status = 'published' AND template = 'landing' AND slug <> '' ORDER BY menu_order, title");
+      $servicePages = array_filter($footerPages, function ($fp) { return strpos($fp['slug'], '/') === false; });
+      $cityPages = array_filter($footerPages, function ($fp) { return strpos($fp['slug'], 'rastreador-veicular/') === 0; });
+    ?>
     <div>
-      <h2 class="footer-title">Rastreador em Eunápolis</h2>
+      <h2 class="footer-title">Serviços em Eunápolis</h2>
       <ul class="footer-links">
-        <?php foreach ($menu as $m): ?><li><a href="<?= e(page_url($m['slug'])) ?>"><?= e($m['title']) ?></a></li><?php endforeach; ?>
-        <li><a href="/rastreador-veicular/eunapolis/">Rastreador veicular em Eunápolis</a></li>
+        <?php foreach ($servicePages as $fp): ?><li><a href="<?= e(page_url($fp['slug'])) ?>"><?= e($fp['title']) ?></a></li><?php endforeach; ?>
+        <li><a href="/#planos">Planos do rastreador</a></li>
       </ul>
     </div>
+    <?php if ($cityPages): ?>
+    <div>
+      <h2 class="footer-title">Rastreador veicular por cidade</h2>
+      <ul class="footer-links">
+        <?php foreach ($cityPages as $fp): ?><li><a href="<?= e(page_url($fp['slug'])) ?>"><?= e($fp['title']) ?></a></li><?php endforeach; ?>
+      </ul>
+    </div>
+    <?php endif; ?>
     <div>
       <h2 class="footer-title">Contato</h2>
       <ul class="footer-links">
@@ -99,13 +113,7 @@ $favicon = media_url(setting('favicon_id')) ?: '/assets/img/icon-512.png';
         <?php if (setting('contact_city')): ?><li><?= e(setting('contact_city')) ?><?= setting('contact_state') ? ' - ' . e(setting('contact_state')) : '' ?></li><?php endif; ?>
         <?php if (setting('instagram_url')): ?><li><a href="<?= e(setting('instagram_url')) ?>" target="_blank" rel="noopener">Instagram</a></li><?php endif; ?>
         <?php if (setting('facebook_url')): ?><li><a href="<?= e(setting('facebook_url')) ?>" target="_blank" rel="noopener">Facebook</a></li><?php endif; ?>
-      </ul>
-    </div>
-    <div>
-      <h2 class="footer-title">OctorLink</h2>
-      <ul class="footer-links">
         <?php if (setting('octorlink_site_url')): ?><li><a href="<?= e(setting('octorlink_site_url')) ?>" target="_blank" rel="noopener">Internet fibra OctorLink</a></li><?php endif; ?>
-        <li><a href="/#planos">Planos do rastreador</a></li>
         <li><a href="/politica-de-privacidade/">Política de privacidade</a></li>
       </ul>
     </div>

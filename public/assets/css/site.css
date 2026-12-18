@@ -245,6 +245,7 @@ strong { color: var(--white); font-weight: 600; }
 .plan-price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .price-label { font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
 .plan-price { font-family: var(--font-tech); font-weight: 800; font-size: 1.75rem; color: var(--pink-soft); white-space: nowrap; text-shadow: 0 0 18px rgba(232, 44, 122, .35); }
+.plan-price-text { font-size: 1.15rem; letter-spacing: .02em; }
 .plan-price small { font-family: var(--font-body); font-size: .8rem; color: var(--muted); font-weight: 600; margin-left: 2px; text-shadow: none; }
 .plan-price s { display: block; font-family: var(--font-body); font-size: .8rem; color: var(--muted); text-align: right; text-shadow: none; }
 .plan-promo { margin: 6px 0 0; font-size: .82rem; color: var(--pink-soft); font-weight: 600; }

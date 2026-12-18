@@ -88,8 +88,8 @@ CREATE TABLE IF NOT EXISTS plans (
   name                   VARCHAR(120)  NOT NULL,
   slug                   VARCHAR(140)  NOT NULL UNIQUE,
   description            TEXT          NULL,
-  vehicle_type           VARCHAR(20)   NOT NULL DEFAULT 'todos', -- carro | moto | frota | todos
-  price_monthly          DECIMAL(10,2) NOT NULL DEFAULT 0,       -- cliente sem internet OctorLink
+  vehicle_type           VARCHAR(20)   NOT NULL DEFAULT 'todos', -- ver Plan::VEHICLE_TYPES
+  price_monthly          DECIMAL(10,2) NULL,                     -- cliente sem internet OctorLink (vazio = sob consulta)
   price_promo            DECIMAL(10,2) NULL,                     -- opcional
   promo_label            VARCHAR(80)   NOT NULL DEFAULT '',
   promo_until            DATE          NULL,                     -- vazio = sem prazo

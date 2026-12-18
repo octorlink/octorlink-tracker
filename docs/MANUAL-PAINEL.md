@@ -38,6 +38,14 @@ Campos de preço:
 
 Status: **Publicado** (aparece no site), **Rascunho** (preparando) e **Inativo** (pausado).
 
+Já vêm cadastradas, **inativas e sem preço**, as categorias Linha Pesada, Bicicleta Elétrica,
+Moto Elétrica, Monitoramento de Pessoas, Infantil, Pets e Objetos. Para mostrar uma delas, preencha
+descrição, benefícios e preço e mude o status para **Publicado**. Plano sem preço mensal aparece
+como "Sob consulta".
+
+O quadro "plano com bloqueio" abaixo dos planos fica escondido até você preencher título e preço
+em **Textos > Planos > Segundo quadro**.
+
 ## Banners
 
 Conteúdo do topo da página inicial (ou de outra página, no campo **Exibir em**). O **Selo** é o

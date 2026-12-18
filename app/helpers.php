@@ -263,8 +263,7 @@ function wa_href($location, $planId = null, $vehicle = '')
 /** Label do tipo de veículo. */
 function vehicle_label($type)
 {
-    $map = ['carro' => 'Carro', 'moto' => 'Moto', 'frota' => 'Frota', 'todos' => 'Carro e moto'];
-    return $map[$type] ?? ucfirst((string) $type);
+    return App\Models\Plan::VEHICLE_TYPES[$type] ?? ucfirst((string) $type);
 }
 
 // ---------------------------------------------------------------------

@@ -176,7 +176,9 @@ class SiteController
             if ($areas) { $service['areaServed'] = $areas; }
             $offers = [];
             foreach ($plans as $p) {
-                $offers[] = ['@type' => 'Offer', 'name' => $p['name'], 'price' => number_format($p['price_current'], 2, '.', ''), 'priceCurrency' => 'BRL', 'availability' => 'https://schema.org/InStock', 'url' => $seo['url'] . '#planos'];
+                if ($p['price_current'] !== null) {
+                    $offers[] = ['@type' => 'Offer', 'name' => $p['name'], 'price' => number_format($p['price_current'], 2, '.', ''), 'priceCurrency' => 'BRL', 'availability' => 'https://schema.org/InStock', 'url' => $seo['url'] . '#planos'];
+                }
                 if ($p['price_fiber_client'] !== null && $p['price_fiber_client'] !== '') {
                     $offers[] = ['@type' => 'Offer', 'name' => $p['name'] . ' (cliente fibra OctorLink)', 'price' => number_format((float) $p['price_fiber_client'], 2, '.', ''), 'priceCurrency' => 'BRL', 'availability' => 'https://schema.org/InStock', 'url' => $seo['url'] . '#planos'];
                 }
@@ -272,7 +274,7 @@ class SiteController
         if ($plan) {
             $msg = $plan['whatsapp_message'] !== '' ? $plan['whatsapp_message'] : setting('whatsapp_msg_plan', setting('whatsapp_msg_default'));
             $price = Plan::promoActive($plan) ? $plan['price_promo'] : $plan['price_monthly'];
-            $msg = strtr($msg, ['{plano}' => $plan['name'], '{preco}' => money($price), '{preco_fibra}' => $plan['price_fiber_client'] !== null ? money($plan['price_fiber_client']) : '']);
+            $msg = strtr($msg, ['{plano}' => $plan['name'], '{preco}' => ($price === null || $price === '') ? 'sob consulta' : money($price), '{preco_fibra}' => $plan['price_fiber_client'] !== null ? money($plan['price_fiber_client']) : '']);
         } elseif ($vehicle !== '') {
             $msg = setting('whatsapp_msg_' . $vehicle, setting('whatsapp_msg_default'));
         } else {

@@ -1,6 +1,6 @@
 <?php
 $showFiber = setting('plans_show_fiber_price', '1') === '1';
-$emoji = ['carro' => '🚗', 'moto' => '🏍️', 'frota' => '🚚', 'todos' => '📍'];
+$emoji = App\Models\Plan::VEHICLE_EMOJI;
 $vehicle = in_array($planFilter, ['carro', 'moto', 'frota'], true) ? $planFilter : '';
 $tokens = App\Models\Plan::priceTokens();
 $fee = function ($v) {
@@ -40,11 +40,16 @@ $fee = function ($v) {
         <?php endif; ?>
         <div class="plan-foot">
           <div class="plan-price-row">
+            <?php if ($p['price_current'] === null): ?>
+            <span class="price-label"><?= e(t('plans.price_label', 'A partir de')) ?></span>
+            <span class="plan-price plan-price-text"><?= e(t('plans.no_price', 'Sob consulta')) ?></span>
+            <?php else: ?>
             <span class="price-label"><?= e(t('plans.price_label', 'A partir de')) ?></span>
             <span class="plan-price">
-              <?php if ($p['promo_active']): ?><s><?= e(money($p['price_monthly'])) ?></s><?php endif; ?>
+              <?php if ($p['promo_active'] && $p['price_monthly'] !== null): ?><s><?= e(money($p['price_monthly'])) ?></s><?php endif; ?>
               <?= e(money($p['price_current'])) ?><small>/mês</small>
             </span>
+            <?php endif; ?>
           </div>
           <?php if ($p['promo_active'] && ($p['promo_label'] !== '' || $p['promo_until'])): ?><p class="plan-promo"><?= e($p['promo_label'] ?: 'Promoção') ?><?= $p['promo_until'] ? ' até ' . e(date_br($p['promo_until'])) : '' ?></p><?php endif; ?>
           <p class="plan-meta">Instalação: <strong><?= e($fee($p['install_fee'])) ?></strong></p>
@@ -66,6 +71,18 @@ $fee = function ($v) {
       <div class="callout-price">
         <span class="price-label"><?= e(t('plans.callout_label')) ?></span>
         <span class="plan-price"><?= e($tokens['{preco_fibra}']) ?><small>/mês</small></span>
+      </div>
+    </div>
+    <?php endif; ?>
+    <?php if (t('plans.callout2_title') !== '' && t('plans.callout2_price') !== ''): ?>
+    <div class="callout-bar">
+      <div>
+        <h3><?= e(t('plans.callout2_title')) ?></h3>
+        <p><?= e(fill(t('plans.callout2_text'))) ?></p>
+      </div>
+      <div class="callout-price">
+        <span class="price-label"><?= e(t('plans.callout2_label')) ?></span>
+        <span class="plan-price"><?= e(fill(t('plans.callout2_price'))) ?><small>/mês</small></span>
       </div>
     </div>
     <?php endif; ?>

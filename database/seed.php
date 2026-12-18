@@ -101,6 +101,11 @@ return function () {
         ['Planos', 'plans.callout_title', 'Quadro abaixo dos planos: título (vazio para esconder)', 'text', 'Já é cliente da internet OctorLink?'],
         ['Planos', 'plans.callout_text', 'Quadro abaixo dos planos: texto', 'text', 'Mensalidade menor e instalação grátis para quem tem a fibra OctorLink ativa.'],
         ['Planos', 'plans.callout_label', 'Quadro abaixo dos planos: rótulo do preço', 'text', 'Cliente fibra OctorLink'],
+        ['Planos', 'plans.no_price', 'Texto no lugar do preço quando o plano não tem valor', 'text', 'Sob consulta'],
+        ['Planos', 'plans.callout2_title', 'Segundo quadro (ex.: plano com bloqueio): título. Preencha título e preço para exibir', 'text', ''],
+        ['Planos', 'plans.callout2_text', 'Segundo quadro: texto', 'text', 'Qualquer veículo com bloqueio remoto, para mais segurança.'],
+        ['Planos', 'plans.callout2_label', 'Segundo quadro: rótulo do preço', 'text', 'Qualquer veículo com bloqueio'],
+        ['Planos', 'plans.callout2_price', 'Segundo quadro: preço (ex.: R$ 00,00)', 'text', ''],
         ['Planos', 'plans.footnote', 'Observação abaixo dos planos', 'textarea', 'Equipamento em comodato, conforme contrato. Valores e condições sujeitos à confirmação no momento da contratação.'],
 
         ['Como funciona', 'how.kicker', 'Selo acima do título', 'text', 'Simples assim'],
@@ -211,6 +216,26 @@ return function () {
         foreach ($benefits as $i => $b) {
             DB::insert('plan_benefits', ['plan_id' => $planId, 'text' => $b, 'sort_order' => $i]);
         }
+    }
+
+    // Categorias do modelo de referência que a OctorLink ainda não confirmou:
+    // ficam INATIVAS e sem preço. Para exibir, preencha preço e benefícios no painel e publique.
+    $pendingPlans = [
+        ['Linha Pesada', 'rastreador-linha-pesada', 'linha-pesada', 'Rastreamento para caminhões e veículos de carga.'],
+        ['Bicicleta Elétrica', 'rastreador-bicicleta-eletrica', 'bike-eletrica', 'Localização para bicicleta elétrica.'],
+        ['Moto Elétrica', 'rastreador-moto-eletrica', 'moto-eletrica', 'Localização para moto elétrica e scooter.'],
+        ['Monitoramento de Pessoas', 'monitoramento-de-pessoas', 'pessoas', 'Acompanhamento da localização de idosos e familiares.'],
+        ['Monitoramento Infantil', 'monitoramento-infantil', 'infantil', 'Acompanhamento da localização de crianças.'],
+        ['Monitoramento de Pets', 'monitoramento-de-pets', 'pets', 'Localização de cães, gatos e outros animais.'],
+        ['Monitoramento de Objetos', 'monitoramento-de-objetos', 'objetos', 'Localização de bolsas, ferramentas, equipamentos e cargas.'],
+    ];
+    foreach ($pendingPlans as $k => $pp) {
+        DB::insert('plans', [
+            'name' => $pp[0], 'slug' => $pp[1], 'description' => $pp[3], 'vehicle_type' => $pp[2],
+            'price_monthly' => null, 'price_promo' => null, 'price_fiber_client' => null, 'install_fee' => null, 'install_fee_fiber' => null,
+            'fiber_conditions' => '', 'comodato_text' => '', 'badge' => '', 'is_featured' => 0, 'whatsapp_message' => '',
+            'status' => 'inactive', 'sort_order' => 10 + $k,
+        ]);
     }
 
     // -----------------------------------------------------------------
