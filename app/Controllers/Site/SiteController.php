@@ -80,11 +80,22 @@ class SiteController
         $seo = $this->seo($page);
         $schema = $this->schema($page, $plans, $faqs, $seo);
 
+        // Trilha de navegação (exibida no rodapé das páginas internas)
+        $breadcrumb = [];
+        if (!$isHome) {
+            $breadcrumb[] = ['Início', '/'];
+            $parts = explode('/', $page['slug']);
+            if (count($parts) > 1 && ($parent = Page::findPublishedBySlug($parts[0]))) {
+                $breadcrumb[] = [$parent['title'], page_url($parent['slug'])];
+            }
+            $breadcrumb[] = [$page['title'], page_url($page['slug'])];
+        }
+
         header('Content-Type: text/html; charset=utf-8');
         View::render('site/page', [
             'page' => $page, 'isHome' => $isHome, 'plans' => $plans, 'features' => $features, 'faqs' => $faqs,
             'testimonials' => $testimonials, 'banners' => $banners, 'seo' => $seo, 'schema' => $schema,
-            'planFilter' => $planFilter, 'menu' => Page::menu(),
+            'planFilter' => $planFilter, 'menu' => Page::menu(), 'breadcrumb' => $breadcrumb,
         ], 'site/layout');
     }
 

@@ -65,7 +65,7 @@ return [
     // -----------------------------------------------------------------
     'banners' => [
         'table' => 'banners', 'title' => 'Banners', 'singular' => 'banner', 'icon' => 'layers',
-        'description' => 'Banners da página inicial (ou de uma página específica). Com mais de um banner ativo, eles alternam automaticamente.',
+        'description' => 'Topo da página inicial (ou de uma página específica): o título aparece no selo acima do título principal, e o subtítulo logo abaixo dele. Com mais de um banner ativo, eles alternam automaticamente.',
         'order' => 'sort_order', 'sortable' => true,
         'toggle' => ['field' => 'active', 'on' => 1, 'off' => 0, 'label_on' => 'Ativo', 'label_off' => 'Inativo'],
         'list' => [
@@ -73,12 +73,12 @@ return [
             'ends_at' => ['Até', 'date'], 'active' => ['Status', 'status'],
         ],
         'fields' => [
-            'title' => ['label' => 'Título', 'type' => 'text', 'required' => true, 'max' => 190, 'help' => 'Use {preco_fibra} ou {menor_preco} para mostrar o preço atual dos planos.'],
-            'subtitle' => ['label' => 'Subtítulo', 'type' => 'textarea', 'rows' => 2, 'max' => 400],
+            'title' => ['label' => 'Selo (texto curto acima do título principal)', 'type' => 'text', 'required' => true, 'max' => 190, 'help' => 'Ex.: Rastreador veicular · Eunápolis - BA. O título principal é o H1 da página.'],
+            'subtitle' => ['label' => 'Texto abaixo do título', 'type' => 'textarea', 'rows' => 3, 'max' => 400, 'help' => 'Use {preco_fibra} ou {menor_preco} para mostrar o preço atual dos planos.'],
             'button_text' => ['label' => 'Texto do botão', 'type' => 'text', 'max' => 80, 'default' => 'Quero contratar'],
             'button_link' => ['label' => 'Link do botão', 'type' => 'url', 'help' => 'Vazio = abre o WhatsApp. Ex.: /rastreador-para-moto/'],
-            'image_id' => ['label' => 'Imagem de fundo (computador)', 'type' => 'image', 'help' => 'Recomendado: 1920 × 900 px.'],
-            'image_mobile_id' => ['label' => 'Imagem de fundo (celular)', 'type' => 'image', 'help' => 'Opcional. Recomendado: 900 × 1200 px.'],
+            'image_id' => ['label' => 'Imagem ao lado do texto (computador)', 'type' => 'image', 'help' => 'Opcional. Sem imagem, aparece a ilustração do celular. Recomendado: 900 × 900 px.'],
+            'image_mobile_id' => ['label' => 'Imagem ao lado do texto (celular)', 'type' => 'image', 'help' => 'Opcional. Recomendado: 800 × 800 px.'],
             'page_id' => ['label' => 'Exibir em', 'type' => 'page', 'empty' => 'Página inicial'],
             'starts_at' => ['label' => 'Exibir a partir de', 'type' => 'date'],
             'ends_at' => ['label' => 'Exibir até', 'type' => 'date'],
@@ -90,7 +90,7 @@ return [
     // -----------------------------------------------------------------
     'beneficios' => [
         'table' => 'features', 'title' => 'Benefícios do serviço', 'singular' => 'benefício', 'icon' => 'check',
-        'description' => 'Cards da seção "Por que escolher". Ative só os recursos que o serviço oferece de fato.',
+        'description' => 'Cards do quadro de destaque (ao lado da oferta para cliente fibra). Ative só os recursos que o serviço oferece de fato.',
         'order' => 'sort_order', 'sortable' => true,
         'toggle' => ['field' => 'active', 'on' => 1, 'off' => 0, 'label_on' => 'Ativo', 'label_off' => 'Inativo'],
         'list' => ['icon' => ['Ícone', 'icon'], 'title' => ['Título', 'text'], 'description' => ['Descrição', 'text'], 'active' => ['Status', 'status']],

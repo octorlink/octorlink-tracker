@@ -1,4 +1,4 @@
-<div class="page-head"><p class="muted">Edite títulos, descrições e chamadas comerciais de cada seção do site. Use <code>{preco_fibra}</code> ou <code>{menor_preco}</code> para mostrar o preço atual dos planos.</p></div>
+<div class="page-head"><p class="muted">Edite títulos, descrições e chamadas comerciais de cada seção do site. Use <code>{preco_fibra}</code>, <code>{menor_preco}</code>, <code>{instalacao}</code> ou <code>{instalacao_fibra}</code> para mostrar os valores atuais dos planos. Nos títulos, coloque um trecho entre <code>*asteriscos*</code> para destacá-lo na cor da marca.</p></div>
 <nav class="tabs" aria-label="Grupos de textos">
   <?php foreach (array_keys($groups) as $g): ?><a href="#<?= e(slugify($g)) ?>"><?= e($g) ?></a><?php endforeach; ?>
 </nav>

@@ -19,7 +19,7 @@ $pages = [];
 $pages[] = array_merge($base, [
     'slug' => '', 'title' => 'Início', 'menu_label' => 'Início', 'show_in_menu' => 0,
     'template' => 'home', 'show_app' => 1,
-    'h1' => 'Rastreador veicular em Eunápolis',
+    'h1' => 'Rastreador para Carro e Moto em Eunápolis',
     'intro' => 'Acompanhe seu carro ou moto pelo aplicativo, com instalação feita pela OctorLink.',
     'seo_title' => 'OctorLink Tracker | Rastreador para Carro e Moto em Eunápolis',
     'meta_description' => 'Rastreador para carro e moto em Eunápolis com instalação feita pela OctorLink. Cliente de internet fibra OctorLink paga menos e não paga instalação. Contrate pelo WhatsApp.',

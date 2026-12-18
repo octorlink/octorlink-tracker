@@ -1,15 +1,16 @@
-<section class="section section-soft" id="cobertura">
-  <div class="container split">
-    <div class="split-text">
-      <p class="kicker">Cobertura</p>
-      <h2><?= e(t('coverage.title')) ?></h2>
-      <div class="lead"><?= paragraphs(t('coverage.text')) ?></div>
-      <a class="btn btn-whatsapp" href="<?= e(wa_href('cobertura')) ?>" rel="nofollow" data-wa><?= icon('whatsapp') ?> Consultar disponibilidade</a>
-    </div>
-    <div class="split-media">
-      <ul class="area-list">
-        <?php foreach (lines(t('coverage.areas')) as $a): ?><li><?= icon('map-pin') ?><?= e($a) ?></li><?php endforeach; ?>
-      </ul>
+<div class="divider" aria-hidden="true"><span></span></div>
+<section class="section section-tight" id="cobertura">
+  <div class="container narrow">
+    <div class="glass-card">
+      <h2 class="card-title"><?= hl(t('coverage.title')) ?></h2>
+      <div class="prose"><?= paragraphs(fill(t('coverage.text'))) ?></div>
+      <?php if ($areas = lines(t('coverage.areas'))): ?>
+      <ul class="chips"><?php foreach ($areas as $a): ?><li><?= e($a) ?></li><?php endforeach; ?></ul>
+      <?php endif; ?>
+      <?php if (t('coverage.areas_more_label') !== '' && ($more = lines(t('coverage.areas_more')))): ?>
+      <p class="chips-label"><?= e(t('coverage.areas_more_label')) ?></p>
+      <ul class="chips"><?php foreach ($more as $a): ?><li><?= e($a) ?></li><?php endforeach; ?></ul>
+      <?php endif; ?>
     </div>
   </div>
 </section>

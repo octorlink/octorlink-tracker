@@ -63,63 +63,83 @@ return function () {
     // -----------------------------------------------------------------
     $blocks = [
         // grupo, chave, rótulo, tipo, valor
-        ['Cabeçalho e rodapé', 'header.cta', 'Botão do cabeçalho', 'text', 'Contratar'],
-        ['Cabeçalho e rodapé', 'footer.about', 'Texto sobre a empresa no rodapé', 'textarea', 'O OctorLink Tracker é o serviço de rastreamento veicular da OctorLink, provedor de internet fibra óptica de Eunápolis (BA).'],
-        ['Cabeçalho e rodapé', 'footer.copyright', 'Texto de direitos autorais', 'text', 'Todos os direitos reservados.'],
+        ['Barra de aviso (topo)', 'announce.badge', 'Selo da barra (deixe vazio para esconder a barra)', 'text', 'Cliente fibra'],
+        ['Barra de aviso (topo)', 'announce.text', 'Texto da barra', 'text', 'Quem tem internet OctorLink paga {preco_fibra}/mês e não paga instalação'],
+        ['Barra de aviso (topo)', 'announce.link', 'Texto do link da barra', 'text', 'Ver planos'],
 
-        ['Página inicial: apresentação', 'home.intro_kicker', 'Chamada acima do título', 'text', 'Rastreamento veicular'],
-        ['Página inicial: apresentação', 'home.intro_title', 'Título da apresentação', 'text', 'Saiba onde seu veículo está, direto do celular'],
+        ['Cabeçalho e rodapé', 'header.cta', 'Botão do cabeçalho', 'text', 'Orçamento'],
+        ['Cabeçalho e rodapé', 'header.tagline', 'Frase ao lado do logotipo', 'text', ''],
+        ['Cabeçalho e rodapé', 'footer.about', 'Texto sobre a empresa no rodapé', 'textarea', 'O OctorLink Tracker é o serviço de rastreamento veicular da OctorLink, provedor de internet fibra óptica de Eunápolis (BA).'],
+        ['Cabeçalho e rodapé', 'footer.copyright', 'Frase do rodapé', 'text', 'Rastreamento veicular com atendimento de quem é da cidade.'],
+
+        ['Topo das páginas', 'hero.eyebrow', 'Selo acima do título (páginas internas)', 'text', 'OctorLink Tracker · Eunápolis - BA'],
+        ['Topo das páginas', 'hero.price', 'Frase de preço no topo (vazio para esconder)', 'text', 'A partir de {menor_preco}/mês.'],
+        ['Topo das páginas', 'hero.secondary', 'Texto do segundo botão', 'text', 'Como funciona'],
+        ['Topo das páginas', 'hero.trust', 'Linha de confiança abaixo dos botões', 'text', 'Instalação pela equipe OctorLink · Equipamento em comodato · Atendimento local'],
+        ['Topo das páginas', 'app.image', 'Imagem do aplicativo no topo (captura de tela; vazio mostra a ilustração)', 'image', ''],
+        ['Topo das páginas', 'app.mock_label', 'Texto da ilustração do celular', 'text', 'OctorLink Tracker'],
+
+        ['Página inicial: apresentação', 'home.intro_title', 'Início do texto em negrito', 'text', 'Rastreador veicular em Eunápolis (BA).'],
         ['Página inicial: apresentação', 'home.intro_text', 'Texto da apresentação', 'textarea', "O OctorLink Tracker é um rastreador veicular instalado no seu carro ou moto por técnicos da OctorLink. Com ele, você acompanha a localização do veículo pelo aplicativo, no celular.\n\nA contratação é feita pelo WhatsApp, a instalação é agendada com a nossa equipe e o equipamento fica em comodato, conforme o contrato."],
 
-        ['Página inicial: aplicativo', 'app.title', 'Título da demonstração do aplicativo', 'text', 'Acompanhe tudo pelo aplicativo'],
-        ['Página inicial: aplicativo', 'app.text', 'Texto da demonstração', 'textarea', 'Depois da instalação, você recebe o acesso ao aplicativo de rastreamento e passa a consultar a localização do seu veículo pelo celular.'],
-        ['Página inicial: aplicativo', 'app.points', 'Tópicos (um por linha)', 'textarea', "Acesso pelo celular\nLocalização do veículo no mapa\nSuporte da equipe OctorLink para configurar o acesso"],
-        ['Página inicial: aplicativo', 'app.image', 'Imagem do aplicativo (captura de tela)', 'image', ''],
+        ['Destaque cliente fibra', 'panel.kicker', 'Selo', 'text', 'Exclusivo'],
+        ['Destaque cliente fibra', 'panel.title', 'Título (use *asteriscos* para destacar)', 'text', 'Cliente OctorLink Fibra paga *menos no rastreador*'],
+        ['Destaque cliente fibra', 'panel.text', 'Texto', 'textarea', 'Quem tem a internet fibra da OctorLink ativa paga {preco_fibra}/mês no OctorLink Tracker e não paga a instalação.'],
+        ['Destaque cliente fibra', 'panel.callout_big', 'Destaque grande do quadro', 'text', 'R$ 0'],
+        ['Destaque cliente fibra', 'panel.callout', 'Texto do quadro', 'textarea', 'de instalação para cliente fibra. Sem internet OctorLink, a instalação custa {instalacao}.'],
+        ['Destaque cliente fibra', 'panel.button', 'Texto do botão', 'text', 'Fazer minha cotação'],
+        ['Destaque cliente fibra', 'panel.note', 'Observação abaixo dos botões', 'text', 'Valores e condições confirmados no momento da contratação.'],
 
-        ['Página inicial: benefícios', 'features.title', 'Título da seção de benefícios', 'text', 'Por que escolher o OctorLink Tracker'],
-        ['Página inicial: benefícios', 'features.subtitle', 'Subtítulo da seção de benefícios', 'textarea', 'Rastreamento veicular com atendimento de uma empresa da sua cidade.'],
+        ['Faixa de destaques', 'strip.items', 'Destaques (um por linha; até 4)', 'textarea', "Empresa de Eunápolis\nAcompanhamento pelo celular\nInstalação pela equipe OctorLink\nAtendimento pelo WhatsApp"],
 
-        ['Página inicial: tipos de veículo', 'vehicles.title', 'Título da seção', 'text', 'Rastreamento para cada tipo de veículo'],
-        ['Página inicial: tipos de veículo', 'vehicles.subtitle', 'Subtítulo da seção', 'textarea', 'Escolha a opção que combina com você.'],
-        ['Página inicial: tipos de veículo', 'vehicles.car_title', 'Carros: título', 'text', 'Rastreador para carro'],
-        ['Página inicial: tipos de veículo', 'vehicles.car_text', 'Carros: texto', 'textarea', 'Mais tranquilidade no dia a dia: acompanhe a localização do seu carro pelo aplicativo.'],
-        ['Página inicial: tipos de veículo', 'vehicles.car_image', 'Carros: imagem', 'image', ''],
-        ['Página inicial: tipos de veículo', 'vehicles.moto_title', 'Motos: título', 'text', 'Rastreador para moto'],
-        ['Página inicial: tipos de veículo', 'vehicles.moto_text', 'Motos: texto', 'textarea', 'Ideal para quem usa a moto para trabalhar ou se locomover em Eunápolis e região.'],
-        ['Página inicial: tipos de veículo', 'vehicles.moto_image', 'Motos: imagem', 'image', ''],
-        ['Página inicial: tipos de veículo', 'vehicles.fleet_title', 'Frotas: título', 'text', 'Rastreamento de frotas'],
-        ['Página inicial: tipos de veículo', 'vehicles.fleet_text', 'Frotas: texto', 'textarea', 'Para empresas com vários veículos. Fale com a nossa equipe e receba uma proposta sob medida.'],
-        ['Página inicial: tipos de veículo', 'vehicles.fleet_image', 'Frotas: imagem', 'image', ''],
-
-        ['Planos', 'plans.title', 'Título da seção de planos', 'text', 'Planos do OctorLink Tracker'],
-        ['Planos', 'plans.subtitle', 'Subtítulo da seção de planos', 'textarea', 'Cliente de internet fibra OctorLink tem mensalidade menor e instalação gratuita.'],
-        ['Planos', 'plans.footnote', 'Observação abaixo dos planos', 'textarea', 'Equipamento em comodato, conforme contrato. Valores e condições sujeitos à confirmação no momento da contratação.'],
-        ['Planos', 'plans.button', 'Texto do botão dos planos', 'text', 'Contratar pelo WhatsApp'],
+        ['Planos', 'plans.kicker', 'Selo acima do título', 'text', 'Rastreador veicular em Eunápolis'],
+        ['Planos', 'plans.title', 'Título (use *asteriscos* para destacar)', 'text', 'Planos para *Eunápolis*'],
+        ['Planos', 'plans.subtitle', 'Subtítulo', 'textarea', 'Rastreador para carro e moto, com instalação feita pela OctorLink. Cliente de internet fibra OctorLink tem mensalidade menor e instalação gratuita.'],
+        ['Planos', 'plans.price_label', 'Rótulo do preço', 'text', 'A partir de'],
         ['Planos', 'plans.fiber_label', 'Rótulo do preço para cliente fibra', 'text', 'Cliente fibra OctorLink'],
-        ['Planos', 'plans.regular_label', 'Rótulo do preço padrão', 'text', 'Sem internet OctorLink'],
+        ['Planos', 'plans.button', 'Texto do botão dos planos', 'text', 'Contratar pelo WhatsApp'],
+        ['Planos', 'plans.callout_title', 'Quadro abaixo dos planos: título (vazio para esconder)', 'text', 'Já é cliente da internet OctorLink?'],
+        ['Planos', 'plans.callout_text', 'Quadro abaixo dos planos: texto', 'text', 'Mensalidade menor e instalação grátis para quem tem a fibra OctorLink ativa.'],
+        ['Planos', 'plans.callout_label', 'Quadro abaixo dos planos: rótulo do preço', 'text', 'Cliente fibra OctorLink'],
+        ['Planos', 'plans.footnote', 'Observação abaixo dos planos', 'textarea', 'Equipamento em comodato, conforme contrato. Valores e condições sujeitos à confirmação no momento da contratação.'],
 
-        ['Como funciona', 'how.title', 'Título', 'text', 'Como contratar o OctorLink Tracker'],
+        ['Como funciona', 'how.kicker', 'Selo acima do título', 'text', 'Simples assim'],
+        ['Como funciona', 'how.title', 'Título (use *asteriscos* para destacar)', 'text', 'Como funciona em *3 passos*'],
         ['Como funciona', 'how.subtitle', 'Subtítulo', 'textarea', 'Do primeiro contato à instalação, tudo é combinado com a nossa equipe.'],
         ['Como funciona', 'how.step1_title', 'Passo 1: título', 'text', 'Chame no WhatsApp'],
-        ['Como funciona', 'how.step1_text', 'Passo 1: texto', 'textarea', 'Conte qual é o seu veículo e se você já é cliente da internet OctorLink.'],
-        ['Como funciona', 'how.step2_title', 'Passo 2: título', 'text', 'Escolha o plano'],
-        ['Como funciona', 'how.step2_text', 'Passo 2: texto', 'textarea', 'Nossa equipe confirma valores, condições e envia o contrato.'],
-        ['Como funciona', 'how.step3_title', 'Passo 3: título', 'text', 'Agende a instalação'],
-        ['Como funciona', 'how.step3_text', 'Passo 3: texto', 'textarea', 'Um técnico da OctorLink instala o equipamento no dia e horário combinados.'],
-        ['Como funciona', 'how.step4_title', 'Passo 4: título', 'text', 'Acompanhe pelo app'],
-        ['Como funciona', 'how.step4_text', 'Passo 4: texto', 'textarea', 'Você recebe o acesso ao aplicativo e passa a acompanhar seu veículo.'],
+        ['Como funciona', 'how.step1_text', 'Passo 1: texto', 'textarea', 'Conte qual é o seu veículo e se você já é cliente da internet OctorLink. Nossa equipe confirma os valores e envia o contrato.'],
+        ['Como funciona', 'how.step2_title', 'Passo 2: título', 'text', 'Agendamento e instalação'],
+        ['Como funciona', 'how.step2_text', 'Passo 2: texto', 'textarea', 'Um técnico da OctorLink instala o equipamento no dia e horário combinados com você.'],
+        ['Como funciona', 'how.step3_title', 'Passo 3: título', 'text', 'Acompanhe pelo app'],
+        ['Como funciona', 'how.step3_text', 'Passo 3: texto', 'textarea', 'Você recebe o acesso ao aplicativo e passa a acompanhar a localização do seu veículo pelo celular.'],
+        ['Como funciona', 'how.step4_title', 'Passo 4: título (opcional)', 'text', ''],
+        ['Como funciona', 'how.step4_text', 'Passo 4: texto (opcional)', 'textarea', ''],
 
-        ['Perguntas frequentes', 'faq.title', 'Título', 'text', 'Perguntas frequentes'],
+        ['Diferenciais', 'why.kicker', 'Selo acima do título', 'text', 'Diferenciais'],
+        ['Diferenciais', 'why.title', 'Título (use *asteriscos* para destacar)', 'text', 'Por que escolher o *OctorLink Tracker?*'],
+        ['Diferenciais', 'why.subtitle', 'Subtítulo', 'textarea', 'Rastreamento veicular com atendimento de uma empresa da sua cidade.'],
+        ['Diferenciais', 'why.items', 'Diferenciais (um por linha, no formato Título | Texto)', 'textarea', "Equipe em Eunápolis | Instalação e suporte feitos pela própria OctorLink, sem intermediários.\nAtendimento humano | Você fala com a nossa equipe pelo WhatsApp.\nMesma empresa da sua internet | Cliente fibra OctorLink paga {preco_fibra}/mês e não paga instalação.\nInstalação agendada | O técnico vai no dia e horário combinados com você.\nCondições claras | Valores no site e equipamento em comodato, conforme contrato."],
+
+        ['Depoimentos', 'testimonials.title', 'Título', 'text', 'O que dizem nossos *clientes*'],
+
+        ['Chamada final', 'cta.kicker', 'Selo acima do título', 'text', 'Resposta pelo WhatsApp'],
+        ['Chamada final', 'cta.title', 'Título', 'text', 'Atendimento em Eunápolis'],
+        ['Chamada final', 'cta.text', 'Texto', 'textarea', 'Mande o modelo do seu veículo e o seu bairro que a nossa equipe responde com o plano e a data de instalação.'],
+        ['Chamada final', 'cta.button', 'Texto do botão', 'text', 'Falar no WhatsApp agora'],
 
         ['Cobertura', 'coverage.title', 'Título', 'text', 'Onde atendemos'],
         ['Cobertura', 'coverage.text', 'Texto', 'textarea', 'A instalação do OctorLink Tracker é feita em Eunápolis (BA). Mora em outra cidade da região? Chame no WhatsApp e consulte a disponibilidade.'],
         ['Cobertura', 'coverage.areas', 'Cidades ou bairros atendidos (um por linha)', 'textarea', 'Eunápolis (BA)'],
+        ['Cobertura', 'coverage.areas_more_label', 'Rótulo da segunda lista (vazio para esconder)', 'text', ''],
+        ['Cobertura', 'coverage.areas_more', 'Segunda lista: cidades vizinhas (uma por linha)', 'textarea', ''],
 
-        ['Depoimentos', 'testimonials.title', 'Título', 'text', 'O que dizem nossos clientes'],
+        ['Perguntas frequentes', 'faq.kicker', 'Selo acima do título', 'text', 'Dúvidas comuns'],
+        ['Perguntas frequentes', 'faq.title', 'Título', 'text', 'Perguntas *frequentes*'],
+        ['Perguntas frequentes', 'faq.subtitle', 'Subtítulo', 'text', 'Respostas diretas para você decidir com segurança.'],
 
-        ['Chamada final', 'cta.title', 'Título', 'text', 'Proteja seu veículo com o OctorLink Tracker'],
-        ['Chamada final', 'cta.text', 'Texto', 'textarea', 'Fale com a nossa equipe pelo WhatsApp e tire suas dúvidas.'],
-        ['Chamada final', 'cta.button', 'Texto do botão', 'text', 'Falar no WhatsApp'],
+        ['Contato', 'contact.kicker', 'Selo acima do título', 'text', 'Fale com a gente'],
+        ['Contato', 'contact.title', 'Título', 'text', 'Contato *direto*'],
+        ['Contato', 'contact.subtitle', 'Subtítulo', 'textarea', 'Atendemos Eunápolis pelos canais abaixo, e a instalação é feita pela equipe da OctorLink.'],
     ];
     $i = 0;
     foreach ($blocks as $b) {
@@ -159,31 +179,38 @@ return function () {
     // -----------------------------------------------------------------
     // Plano inicial (condições comerciais de 18/12/2026)
     // -----------------------------------------------------------------
-    $planId = DB::insert('plans', [
-        'name'               => 'Rastreador Veicular',
-        'slug'               => 'rastreador-veicular',
-        'description'        => 'Rastreador para carro ou moto, com acompanhamento pelo aplicativo e instalação feita pela OctorLink.',
-        'vehicle_type'       => 'todos',
-        'price_monthly'      => 60.00,
-        'price_promo'        => null,
-        'price_fiber_client' => 50.00,
-        'install_fee'        => 100.00,
-        'install_fee_fiber'  => 0.00,
-        'fiber_conditions'   => 'Para clientes com internet fibra OctorLink ativa.',
-        'comodato_text'      => 'Equipamento em comodato, conforme contrato.',
-        'badge'              => '',
-        'is_featured'        => 1,
-        'whatsapp_message'   => '',
-        'status'             => 'published',
-        'sort_order'         => 0,
-    ]);
+    // Mesmas condições para carro e moto; um card para cada tipo de veículo.
+    $seedPlans = [
+        ['Carro', 'rastreador-para-carro', 'carro', 'Para o carro do dia a dia, com a localização na palma da mão.'],
+        ['Moto', 'rastreador-para-moto', 'moto', 'Para a moto de trabalho ou de passeio em Eunápolis e região.'],
+    ];
     $benefits = [
         'Acompanhamento do veículo pelo aplicativo',
         'Instalação feita pela equipe técnica da OctorLink',
         'Atendimento local em Eunápolis',
     ];
-    foreach ($benefits as $i => $b) {
-        DB::insert('plan_benefits', ['plan_id' => $planId, 'text' => $b, 'sort_order' => $i]);
+    foreach ($seedPlans as $order => $sp) {
+        $planId = DB::insert('plans', [
+            'name'               => $sp[0],
+            'slug'               => $sp[1],
+            'description'        => $sp[3],
+            'vehicle_type'       => $sp[2],
+            'price_monthly'      => 60.00,
+            'price_promo'        => null,
+            'price_fiber_client' => 50.00,
+            'install_fee'        => 100.00,
+            'install_fee_fiber'  => 0.00,
+            'fiber_conditions'   => 'Para clientes com internet fibra OctorLink ativa.',
+            'comodato_text'      => 'Equipamento em comodato, conforme contrato.',
+            'badge'              => '',
+            'is_featured'        => 0,
+            'whatsapp_message'   => '',
+            'status'             => 'published',
+            'sort_order'         => $order,
+        ]);
+        foreach ($benefits as $i => $b) {
+            DB::insert('plan_benefits', ['plan_id' => $planId, 'text' => $b, 'sort_order' => $i]);
+        }
     }
 
     // -----------------------------------------------------------------
@@ -199,9 +226,9 @@ return function () {
     // Banner principal da página inicial
     // -----------------------------------------------------------------
     DB::insert('banners', [
-        'title'       => 'Acompanhe seu carro ou moto pelo celular',
-        'subtitle'    => 'Instalação feita pela OctorLink. Cliente de internet OctorLink paga a partir de {preco_fibra}/mês e não paga instalação.',
-        'button_text' => 'Quero contratar',
+        'title'       => 'Rastreador veicular · Eunápolis - BA',
+        'subtitle'    => 'Acompanhe a localização do seu carro ou moto pelo aplicativo, com instalação feita pelos técnicos da OctorLink. Cliente de internet OctorLink paga {preco_fibra}/mês e não paga instalação.',
+        'button_text' => 'Falar com a equipe no WhatsApp',
         'button_link' => '',
         'page_id'     => null,
         'active'      => 1,

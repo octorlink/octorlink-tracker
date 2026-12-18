@@ -1,6 +1,6 @@
-<section class="section section-soft" id="depoimentos">
+<section class="section" id="depoimentos">
   <div class="container">
-    <div class="section-head"><h2><?= e(t('testimonials.title')) ?></h2></div>
+    <div class="section-head"><h2><?= hl(t('testimonials.title')) ?></h2></div>
     <div class="grid grid-3">
       <?php foreach ($testimonials as $d): ?>
       <figure class="testimonial">

@@ -40,20 +40,28 @@ Status: **Publicado** (aparece no site), **Rascunho** (preparando) e **Inativo**
 
 ## Banners
 
-Banners do topo da página inicial (ou de outra página, no campo **Exibir em**). Com mais de um
-ativo, eles alternam sozinhos. Permite agendar com **Exibir a partir de / até**.
-Imagem recomendada: 1920 × 900 px (computador) e 900 × 1200 px (celular, opcional).
-Sem link no botão, o botão abre o WhatsApp. No título e subtítulo, `{preco_fibra}` e
-`{menor_preco}` mostram o preço atual dos planos.
+Conteúdo do topo da página inicial (ou de outra página, no campo **Exibir em**). O **Selo** é o
+texto curto acima do título principal (o título grande é o H1 da página, editado em Páginas), e o
+**Texto abaixo do título** aparece logo depois dele. Com mais de um banner ativo, eles alternam
+sozinhos. Permite agendar com **Exibir a partir de / até**. A imagem é opcional e aparece ao lado
+do texto; sem imagem, aparece a ilustração do celular. Sem link no botão, o botão abre o WhatsApp.
+No texto, `{preco_fibra}` e `{menor_preco}` mostram o preço atual dos planos.
 
 ## Textos
 
-Todos os títulos, descrições e chamadas das seções do site, agrupados por seção. Cada grupo tem
-seu botão **Salvar**. Imagens das seções (aplicativo, carros, motos, frotas) também ficam aqui.
+Todos os títulos, descrições e chamadas das seções do site, agrupados por seção (barra de aviso,
+topo, destaque cliente fibra, faixa de destaques, planos, como funciona, diferenciais, chamada,
+cobertura, perguntas e contato). Cada grupo tem seu botão **Salvar**.
+- Nos títulos, coloque um trecho entre `*asteriscos*` para pintá-lo com o degradê da marca.
+  Ex.: `Planos para *Eunápolis*`.
+- Valores automáticos: `{preco_fibra}`, `{menor_preco}`, `{instalacao}` e `{instalacao_fibra}`.
+- Deixe a barra de aviso sem selo e sem texto para escondê-la.
+- A captura de tela do aplicativo (grupo "Topo das páginas") substitui a ilustração do celular.
 
 ## Benefícios
 
-Cards da seção "Por que escolher o OctorLink Tracker". Ative só o que o serviço oferece de fato.
+Cards do quadro de destaque, ao lado da oferta para cliente fibra. Ative só o que o serviço
+oferece de fato. Os cards da seção "Diferenciais" são editados em **Textos**.
 
 ## Imagens
 
@@ -78,7 +86,7 @@ Sem depoimentos, a seção fica oculta.
 Criar, editar, publicar e despublicar páginas.
 - **URL amigável**: ex.: `rastreador-veicular/porto-seguro`. Ao mudar a URL de uma página publicada,
   o sistema cria um redirecionamento 301 automático do endereço antigo.
-- **Seções exibidas**: escolha o modelo e quais blocos aparecem (planos, benefícios, aplicativo,
+- **Seções exibidas**: escolha o modelo e quais blocos aparecem (planos, benefícios/diferenciais,
   como funciona, perguntas, cobertura, depoimentos) e quais planos mostrar.
 - **Menu**: marque "Mostrar no menu" e defina o texto e a ordem.
 - **Conteúdo**: use os botões H2, H3, lista, negrito e link. Scripts e códigos perigosos são

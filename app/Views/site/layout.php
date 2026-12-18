@@ -28,10 +28,12 @@ $favicon = media_url(setting('favicon_id')) ?: '/assets/img/icon-512.png';
 <meta name="twitter:image" content="<?= e($seo['og_image']) ?>">
 <?php endif; ?>
 <?php if (setting('google_site_verification')): ?><meta name="google-site-verification" content="<?= e(setting('google_site_verification')) ?>"><?php endif; ?>
-<meta name="theme-color" content="#5E2A85">
+<meta name="theme-color" content="#140a26">
 <link rel="icon" href="<?= e($favicon) ?>">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="preload" as="image" href="<?= e(logo_url()) ?>">
+<link rel="preload" as="image" href="<?= e(logo_url(false, 'light')) ?>">
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/sora.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter.woff2" crossorigin>
 <link rel="stylesheet" href="<?= e(asset('css/site.css')) ?>">
 <?php if ($schema): ?><script type="application/ld+json"><?= $schema ?></script><?php endif; ?>
 <?php if ($gtm): ?>
@@ -43,10 +45,20 @@ $favicon = media_url(setting('favicon_id')) ?: '/assets/img/icon-512.png';
 </head>
 <body>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<?php if (t('announce.badge') !== '' || t('announce.text') !== ''): ?>
+<div class="announce">
+  <div class="container announce-inner">
+    <?php if (t('announce.badge') !== ''): ?><span class="announce-badge"><?= e(t('announce.badge')) ?></span><?php endif; ?>
+    <span class="announce-text"><?= e(fill(t('announce.text'))) ?></span>
+    <?php if (t('announce.link') !== ''): ?><a href="/#planos"><?= e(t('announce.link')) ?> <?= icon('arrow-right') ?></a><?php endif; ?>
+  </div>
+</div>
+<?php endif; ?>
 <header class="site-header" id="topo">
   <div class="container header-inner">
     <a href="/" class="brand" aria-label="<?= e($siteName) ?> - página inicial">
-      <img src="<?= e(logo_url()) ?>" alt="<?= e($siteName) ?>" width="228" height="32">
+      <img src="<?= e(logo_url(false, 'light')) ?>" alt="<?= e($siteName) ?>" width="228" height="32">
+      <?php if (t('header.tagline') !== ''): ?><span class="brand-tagline"><?= e(t('header.tagline')) ?></span><?php endif; ?>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menu"><?= icon('menu') ?></button>
     <nav class="main-nav" id="menu-principal" aria-label="Menu principal">
@@ -56,7 +68,7 @@ $favicon = media_url(setting('favicon_id')) ?: '/assets/img/icon-512.png';
         <?php endforeach; ?>
         <li><a href="/#planos">Planos</a></li>
       </ul>
-      <a class="btn btn-whatsapp btn-sm" href="<?= e(wa_href('cabecalho')) ?>" rel="nofollow" data-wa><?= icon('whatsapp') ?> <?= e(t('header.cta', 'Contratar')) ?></a>
+      <a class="btn btn-primary btn-sm" href="<?= e(wa_href('cabecalho')) ?>" rel="nofollow" data-wa><?= e(t('header.cta', 'Orçamento')) ?></a>
     </nav>
   </div>
 </header>
@@ -70,18 +82,12 @@ $favicon = media_url(setting('favicon_id')) ?: '/assets/img/icon-512.png';
     <div class="footer-brand">
       <img src="<?= e(logo_url(false, 'light')) ?>" alt="<?= e($siteName) ?>" width="228" height="32" loading="lazy">
       <p><?= e(t('footer.about')) ?></p>
-      <?php if (setting('instagram_url') || setting('facebook_url')): ?>
-      <p class="social">
-        <?php if (setting('instagram_url')): ?><a href="<?= e(setting('instagram_url')) ?>" target="_blank" rel="noopener">Instagram</a><?php endif; ?>
-        <?php if (setting('facebook_url')): ?><a href="<?= e(setting('facebook_url')) ?>" target="_blank" rel="noopener">Facebook</a><?php endif; ?>
-      </p>
-      <?php endif; ?>
     </div>
     <div>
-      <h2 class="footer-title">Rastreamento</h2>
+      <h2 class="footer-title">Rastreador em Eunápolis</h2>
       <ul class="footer-links">
-        <?php foreach ($menu as $m): ?><li><a href="<?= e(page_url($m['slug'])) ?>"><?= e($m['menu_label'] ?: $m['title']) ?></a></li><?php endforeach; ?>
-        <li><a href="/rastreador-veicular/eunapolis/">Rastreador em Eunápolis</a></li>
+        <?php foreach ($menu as $m): ?><li><a href="<?= e(page_url($m['slug'])) ?>"><?= e($m['title']) ?></a></li><?php endforeach; ?>
+        <li><a href="/rastreador-veicular/eunapolis/">Rastreador veicular em Eunápolis</a></li>
       </ul>
     </div>
     <div>
@@ -91,19 +97,39 @@ $favicon = media_url(setting('favicon_id')) ?: '/assets/img/icon-512.png';
         <?php if (setting('contact_email')): ?><li><a href="mailto:<?= e(setting('contact_email')) ?>"><?= e(setting('contact_email')) ?></a></li><?php endif; ?>
         <?php if (setting('contact_address')): ?><li><?= e(setting('contact_address')) ?></li><?php endif; ?>
         <?php if (setting('contact_city')): ?><li><?= e(setting('contact_city')) ?><?= setting('contact_state') ? ' - ' . e(setting('contact_state')) : '' ?></li><?php endif; ?>
-        <?php if (setting('business_hours')): ?><li><?= e(setting('business_hours')) ?></li><?php endif; ?>
+        <?php if (setting('instagram_url')): ?><li><a href="<?= e(setting('instagram_url')) ?>" target="_blank" rel="noopener">Instagram</a></li><?php endif; ?>
+        <?php if (setting('facebook_url')): ?><li><a href="<?= e(setting('facebook_url')) ?>" target="_blank" rel="noopener">Facebook</a></li><?php endif; ?>
+      </ul>
+    </div>
+    <div>
+      <h2 class="footer-title">OctorLink</h2>
+      <ul class="footer-links">
         <?php if (setting('octorlink_site_url')): ?><li><a href="<?= e(setting('octorlink_site_url')) ?>" target="_blank" rel="noopener">Internet fibra OctorLink</a></li><?php endif; ?>
+        <li><a href="/#planos">Planos do rastreador</a></li>
+        <li><a href="/politica-de-privacidade/">Política de privacidade</a></li>
       </ul>
     </div>
   </div>
-  <div class="container footer-bottom">
-    <p>© <?= date('Y') ?> <?= e(setting('company_name', 'OctorLink')) ?><?= setting('company_cnpj') ? ' · CNPJ ' . e(setting('company_cnpj')) : '' ?>. <?= e(t('footer.copyright')) ?></p>
-    <p><a href="/politica-de-privacidade/">Política de privacidade</a></p>
+  <?php if (!empty($breadcrumb)): ?>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Você está em">
+      <?php foreach ($breadcrumb as $i => $bc): ?>
+        <?php if ($i > 0): ?><span>/</span><?php endif; ?>
+        <?php if ($i < count($breadcrumb) - 1): ?><a href="<?= e($bc[1]) ?>"><?= e($bc[0]) ?></a><?php else: ?><span aria-current="page"><?= e($bc[0]) ?></span><?php endif; ?>
+      <?php endforeach; ?>
+    </nav>
+  </div>
+  <?php endif; ?>
+  <div class="footer-bottom">
+    <div class="container footer-bottom-inner">
+      <p>© <?= date('Y') ?> <?= e(setting('company_name', 'OctorLink')) ?><?= setting('company_cnpj') ? ' · CNPJ ' . e(setting('company_cnpj')) : '' ?> · <?= e(t('footer.copyright')) ?></p>
+      <a class="footer-wa" href="<?= e(wa_href('rodape-final')) ?>" rel="nofollow" data-wa><?= icon('whatsapp') ?> Fale no WhatsApp</a>
+    </div>
   </div>
 </footer>
 
 <a class="wa-float" href="<?= e(wa_href('flutuante')) ?>" rel="nofollow" data-wa aria-label="<?= e(setting('whatsapp_float_label', 'Fale no WhatsApp')) ?>">
-  <?= icon('whatsapp') ?><span><?= e(setting('whatsapp_float_label', 'Fale no WhatsApp')) ?></span>
+  <?= icon('whatsapp') ?>
 </a>
 <script src="<?= e(asset('js/site.js')) ?>" defer></script>
 </body>

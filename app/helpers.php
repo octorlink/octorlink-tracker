@@ -368,3 +368,26 @@ function audit_label(array $a)
     }
     return trim($act . ' ' . ($entities[$a['entity']] ?? $a['entity']) . ($a['summary'] !== '' ? ': ' . $a['summary'] : ''));
 }
+
+
+/**
+ * Título com destaque: o trecho entre *asteriscos* recebe a cor de destaque.
+ * Sem asteriscos e com $auto = true, destaca a última palavra.
+ */
+function hl($text, $auto = false)
+{
+    $text = e(fill((string) $text));
+    if (strpos($text, '*') !== false) {
+        return preg_replace('~\*([^*]+)\*~u', '<span class="hl">$1</span>', $text);
+    }
+    if ($auto && (preg_match('~^(.*\s)(\S+\s\([^)]*\))$~u', $text, $m) || preg_match('~^(.*\s)(\S+)$~u', $text, $m))) {
+        return $m[1] . '<span class="hl">' . $m[2] . '</span>';
+    }
+    return $text;
+}
+
+/** Texto sem os asteriscos de destaque (para atributos e SEO). */
+function plain($text)
+{
+    return str_replace('*', '', fill((string) $text));
+}

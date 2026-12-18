@@ -74,8 +74,16 @@ class Plan
             $plans = self::published('todos');
             $regular = [];
             $fiber = [];
+            $inst = [];
+            $instFiber = [];
             foreach ($plans as $p) {
                 $regular[] = $p['price_current'];
+                if ($p['install_fee'] !== null && $p['install_fee'] !== '') {
+                    $inst[] = (float) $p['install_fee'];
+                }
+                if ($p['install_fee_fiber'] !== null && $p['install_fee_fiber'] !== '') {
+                    $instFiber[] = (float) $p['install_fee_fiber'];
+                }
                 if ($p['price_fiber_client'] !== null && $p['price_fiber_client'] !== '') {
                     $fiber[] = (float) $p['price_fiber_client'];
                 }
@@ -85,6 +93,8 @@ class Plan
             $tokens = [
                 '{menor_preco}' => $min !== null ? money($min) : '',
                 '{preco_fibra}' => $minFiber !== null ? money($minFiber) : '',
+                '{instalacao}' => $inst ? money(min($inst)) : '',
+                '{instalacao_fibra}' => $instFiber ? (min($instFiber) == 0 ? 'grátis' : money(min($instFiber))) : '',
             ];
         }
         return $tokens;
