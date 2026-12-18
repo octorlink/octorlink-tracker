@@ -1,47 +1,127 @@
-# Relatório de testes — OctorLink Tracker v2.5 (corrigida)
+# Relatório de entrega — OctorLink Tracker v2.5 (ajuste final de preços)
 
 Data: 18/12/2026. Ambiente de teste: PHP 8, MariaDB, servidor local, instalação nova.
-Resultado do teste automático: **166 de 166 verificações passaram** (`tests/functional_test.py`).
+Resultado do teste automático: **177/177 verificações aprovadas** (`tests/functional_test.py`).
 
-## Condições comerciais aplicadas
+## 1. Resumo
 
-| | Quem não é cliente fibra | Cliente fibra OctorLink ativa |
-|---|---|---|
-| Mensalidade (todos os 9 planos) | R$ 60,00 | R$ 50,00 |
-| Instalação (todos os 9 planos) | R$ 100,00 | R$ 50,00 |
+- **Nenhum valor comercial vem pré-definido.** A instalação nova cria os 9 planos sem preço, e
+  o site mostra "Consulte condições" até o administrador cadastrar e publicar os valores.
+- Todos os valores (mensalidade, instalação, adesão, promoções, descontos, condições para
+  clientes com e sem fibra e outros valores) são cadastrados em **Painel > Preços e Condições
+  Comerciais**, gravados no banco e lidos pelo site direto do banco.
+- **Atualizações do sistema não mexem em preços.** As migrações 008, 009 e 010 só ajustam
+  textos e estrutura. Isso foi testado com valores cadastrados no painel (veja o item 4).
+- O design do site não mudou. Entraram só o quadro "Condições comerciais" abaixo dos planos (que
+  aparece só com condições publicadas) e as linhas de adesão e de outros valores nos cards
+  (que aparecem só quando há valor cadastrado).
 
-Valor inicial igual para todas as modalidades, a pedido da OctorLink, para ajuste posterior em
-**Preços e Condições Comerciais**. Nada de preço fica no código: os valores estão no banco e só
-mudam pelo painel (rascunho, prévia, publicação, histórico e restauração). Textos, banners,
-perguntas, páginas e artigos recusam preço digitado à mão.
+## 2. Alterações no banco de dados
 
-## O que foi corrigido
-
-| Pedido | Situação |
+| Onde | O que mudou |
 |---|---|
-| Preços antigos em `seed_plans.php` | Trocados por R$ 60,00 / R$ 50,00 e instalação R$ 100,00 / R$ 50,00 em todos os planos. |
-| Migração para sites existentes | `008` aplica os valores; `009` cobre quem já tinha aplicado a primeira versão da 008. Cada valor só muda se ainda for o de fábrica. |
-| Benefícios sem confirmação técnica | Bloqueio remoto, cercas eletrônicas, telemetria/câmeras e controle de combustível saíram dos cards e do "segundo quadro". |
-| Textos que diziam "instalação grátis/gratuita" e "R$ 0" | Usam o valor publicado: hoje aparecem como "instalação de R$ 50,00" e "R$ 50,00 de instalação para cliente fibra". |
-| Cards, banners, páginas, WhatsApp, Schema | Conferidos no teste: todos mostram os valores publicados. |
+| `plans` (migração 007) | Novos campos: `pricing_published`, `price_on_request`, `missing_price_mode`, `special_discount_text`, `special_conditions`, `install_free`, `install_fee_promo`, `install_promo_label`, `install_promo_until`, `extra_fees_text`, `install_exemption_text`. |
+| `plans` (migração 010) | Novos campos: `adhesion_fee`, `adhesion_fee_fiber` (taxa de adesão sem e com fibra). |
+| `plan_price_items` (010, nova) | Outros valores por plano: nome, valor sem fibra, valor com fibra, ativo e ordem. |
+| `pricing_drafts` (007, nova) | Rascunho de preços (antes de publicar). |
+| `pricing_history` (007, nova) | Cada publicação: data, administrador, lista do que mudou e cópia completa dos valores (para restaurar). |
+| `settings` (007 e 010) | Condições gerais `cc_*` (texto + publicar), regra de "sem preço" e o texto "Consulte condições". |
+| Textos (007 e 008) | Frases com condição escrita à mão ("não paga instalação", "instalação gratuita", "R$ 0") passaram a usar valores automáticos. Benefícios sem confirmação técnica saíram dos cards. |
 
-## Testes da migração (site já instalado na versão 2.4)
+Nenhuma migração define, altera ou apaga preço.
+
+## 3. Arquivos modificados (desde a versão 2.4)
+
+| Tipo | Arquivo |
+|---|---|
+| alterado | `app/Controllers/Admin/AdminController.php` |
+| alterado | `app/Controllers/Admin/Crud.php` |
+| novo | `app/Controllers/Admin/PricingController.php` |
+| alterado | `app/Controllers/Admin/resources.php` |
+| alterado | `app/Controllers/Site/SiteController.php` |
+| alterado | `app/Core/Settings.php` |
+| alterado | `app/Models/Plan.php` |
+| novo | `app/Models/Pricing.php` |
+| alterado | `app/Views/admin/_field.php` |
+| alterado | `app/Views/admin/layout.php` |
+| novo | `app/Views/admin/pricing.php` |
+| novo | `app/Views/admin/pricing_history.php` |
+| alterado | `app/Views/icons.php` |
+| alterado | `app/Views/site/blog.php` |
+| alterado | `app/Views/site/layout.php` |
+| alterado | `app/Views/site/post.php` |
+| alterado | `app/Views/site/sections/body.php` |
+| alterado | `app/Views/site/sections/faq.php` |
+| alterado | `app/Views/site/sections/hero.php` |
+| alterado | `app/Views/site/sections/intro.php` |
+| alterado | `app/Views/site/sections/panel.php` |
+| alterado | `app/Views/site/sections/plans.php` |
+| alterado | `app/bootstrap.php` |
+| alterado | `app/helpers.php` |
+| novo | `database/migrations/007_precos_condicoes.sql` |
+| novo | `database/migrations/008_planos_confirmados.sql` |
+| novo | `database/migrations/009_reativar_modalidades.sql` |
+| novo | `database/migrations/010_precos_painel.sql` |
+| alterado | `database/schema.sql` |
+| alterado | `database/seed.php` |
+| alterado | `database/seed_pages.php` |
+| alterado | `database/seed_plans.php` |
+| alterado | `database/seed_posts.php` |
+| alterado | `docs/ATUALIZACAO.md` |
+| alterado | `docs/INSTALACAO.md` |
+| alterado | `docs/MANUAL-PAINEL.md` |
+| novo | `docs/RELATORIO-TESTES-v2.5.md` |
+| alterado | `public/assets/css/admin.css` |
+| alterado | `public/assets/css/site.css` |
+| alterado | `public/assets/js/admin.js` |
+| alterado | `tests/functional_test.py` |
+
+## 4. Testes executados
+
+### Testes obrigatórios
+
+| # | Teste | Resultado |
+|---|---|---|
+| 1 | Cadastro de um preço pelo painel | OK: carro e moto cadastrados e publicados; cards, banner, destaque e Schema passam a mostrar os valores |
+| 2 | Edição de um preço existente | OK: carro alterado para R$ 54,90 em rascunho (site não muda) e depois publicado |
+| 3 | Publicação da alteração | OK: publicação grava no banco e no histórico com o nome do administrador |
+| 4 | Atualização do preço no site público | OK: card, página do plano, Offer e WhatsApp atualizados na hora |
+| 5 | Desativação de uma condição comercial | OK: condição geral, valor extra e preços do plano desativados somem do site |
+| 6 | "Consulte condições" sem preço | OK: instalação nova mostra "Consulte condições" nos 9 planos, sem nenhum "R$" no site |
+| 7 | Persistência após sair e entrar no painel | OK: logout, novo login, o painel e o site mostram o valor salvo (R$ 61,00) |
+| 8 | Preservação dos preços após atualização do sistema | OK: veja abaixo |
+| 9 | Links e mensagens do WhatsApp | OK: mensagem do plano com nome e valores publicados; plano sem preço envia "consulte condições" |
+
+### Atualização do sistema (item 8)
 
 | Cenário | Resultado |
 |---|---|
-| Site sem alterações manuais | Os 9 planos ficam publicados com R$ 60,00 / R$ 50,00 e instalação R$ 100,00 / R$ 50,00. |
-| Site com alterações manuais (carro R$ 55,00; pets R$ 30,00 e instalação R$ 20,00) | Carro mantém R$ 55,00; pets mantém R$ 30,00 e instalação R$ 20,00. Só os campos que ainda tinham o valor de fábrica foram atualizados. |
-| Site que já tinha aplicado a primeira versão da 008 (modalidades desativadas) | A 009 reativa as 7 modalidades com R$ 60,00 / R$ 50,00 e troca a instalação de cliente fibra para R$ 50,00. |
-| Site que já usava o módulo de preços | A atualização aparece no histórico como "Atualização do sistema", com a lista do que mudou. |
+| Site 2.5 com preços cadastrados no painel (carro R$ 75,00, instalação R$ 120,00, adesão R$ 15,00, valor extra, moto R$ 39,90, pets R$ 24,90). Todas as instruções das atualizações 007 a 010 foram reaplicadas no banco e o atualizador rodou de novo | Preços, adesão, valores extras e condições **idênticos** antes e depois (comparação direta no banco); o site continua com R$ 75,00 |
+| Site 2.4 no ar atualizado para a 2.5 | Todos os valores que já estavam no banco ficaram **idênticos**. O site antigo continua com os valores da 2.4 até você alterá-los no painel |
 
-## Persistência e atualização automática
+### Outros testes cobertos
 
-- Salvar rascunho grava no banco (`pricing_drafts`) e não muda o site; a prévia (só logado, noindex) mostra o rascunho.
-- Publicar grava em `plans`/`settings`, atualiza na hora cards, página inicial, banners, páginas dos planos, WhatsApp e Schema, e cria uma linha em `pricing_history` com o nome do administrador.
-- Restaurar carrega a versão escolhida como rascunho; ao publicar, os valores voltam (conferido direto no banco ao fim do teste).
-- Plano despublicado, sob consulta ou sem preço mostra "Consulte condições" ou some da lista, conforme a regra; nunca aparece valor inventado.
+Segurança do painel (login, CSRF, sessão), planos, páginas, SEO, redirecionamentos, banners,
+imagens, blog, formulário, backup e restauração, prévia de rascunho, histórico e restauração de
+versões, promoções com data, instalação gratuita, regra "ocultar plano sem preço", recusa de
+preço digitado em textos e perguntas.
 
-## Saída completa do teste automático
+## 5. O que ainda depende de configuração
+
+- **Cadastrar os valores** de cada plano em Preços e Condições Comerciais e publicar. Até lá, o
+  site mostra "Consulte condições", e as frases que dependem de preço (barra de aviso, preço no
+  topo, quadro de cliente fibra) ficam ocultas.
+- **Condições gerais**: fidelidade, prazo, multas, pagamento, elegibilidade, condições para quem
+  não tem fibra e observações estão vazias e desligadas. Comodato vem publicado. "Descontos para
+  clientes de fibra" vem publicado, mas só aparece quando houver preço de fibra cadastrado.
+- **Mensagem do WhatsApp dos planos**: para incluir valores, use `{preco}`, `{preco_fibra}`,
+  `{instalacao}`, `{instalacao_fibra}` e `{adesao}` em "WhatsApp e links".
+- **Site já no ar com a 2.4**: depois de atualizar, os valores antigos continuam até serem
+  alterados no painel.
+- **Benefícios** (bloqueio remoto, cerca, telemetria etc.) seguem desativados até a confirmação
+  técnica.
+
+## 6. Saída completa do teste automático
 
 ```
 
@@ -55,15 +135,20 @@ perguntas, páginas e artigos recusam preço digitado à mão.
   OK   Painel envia CSP e X-Frame-Options
   OK   Painel não é indexado
 
-== 1b. Condições comerciais de fábrica (instalação nova) ==
-  OK   Carro e moto: R$ 60,00 sem fibra e R$ 50,00 com fibra
-  OK   Instalação R$ 100,00 sem fibra e R$ 50,00 com fibra
-  OK   Demais modalidades no site com R$ 60,00 (R$ 50,00 com fibra)
-  OK   Página de cada modalidade publica Offer de R$ 60,00
+== 1b. Instalação nova: nenhum valor comercial pré-definido ==
+  OK   Todos os planos mostram "Consulte condições" (sem preço cadastrado)
+  OK   Nenhum valor em R$ no site sem cadastro no painel
+  OK   Sem preço, não há Offer no Schema
+  OK   Frases que dependem de preço ficam ocultas (sem valor inventado)
   OK   Nenhum recurso sem confirmação técnica publicado
-  OK   Nenhum preço antigo no site
-  OK   Banner, barra de aviso e destaque usam os valores publicados
-  OK   Mensagem padrão do WhatsApp do plano não traz preço fixo
+  OK   WhatsApp do plano abre com mensagem do plano
+
+== 1c. Cadastro de preços pelo painel ==
+  OK   Cadastrar preço e publicar
+  OK   Preço cadastrado aparece no card
+  OK   Plano sem preço continua com "Consulte condições"
+  OK   Textos e banner passam a usar o valor publicado
+  OK   Offer no Schema com o valor publicado
 
 == 2. Cadastro de planos ==
   OK   Plano criado
@@ -242,7 +327,15 @@ perguntas, páginas e artigos recusam preço digitado à mão.
   OK   Condição despublicada some do site
   OK   Comodato despublicado some do selo do topo sem deixar separador sobrando
   OK   Sem preços publicados, nenhuma frase mostra valor inventado
-  OK   Restaurar a versão inicial devolve todos os preços
+  OK   Restaurar a versão anterior devolve todos os preços
+  OK   Cadastrar novo valor (adesão e valor extra) aparece no card
+  OK   Valor extra aparece na página do plano
+  OK   Desativar um valor extra tira do site (continua salvo no painel)
+  OK   Apagar o nome remove o valor extra; adesão vazia some do site
+  OK   WhatsApp do plano com preço publicado
+  OK   WhatsApp de plano sem preço diz "consulte condições" (sem valor inventado)
+  OK   Depois de sair e entrar, o painel mostra o valor salvo
+  OK   Site continua com o valor salvo
   OK   Textos do site recusam preço digitado à mão
   OK   Perguntas frequentes recusam preço digitado à mão
   OK   Publicar exige token CSRF
@@ -251,5 +344,5 @@ perguntas, páginas e artigos recusam preço digitado à mão.
   OK   CSS servido
   OK   Imagens com lazy loading e dimensões
 
-Resultado: 166/166 verificações passaram.
+Resultado: 177/177 verificações passaram.
 ```
