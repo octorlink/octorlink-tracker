@@ -74,11 +74,11 @@ check('Painel não é indexado', 'noindex' in r.headers.get('X-Robots-Tag', ''))
 
 print('\n== 2. Cadastro de planos ==')
 t = token(s, '/admin/planos/novo')
-r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, name='Plano Moto Teste', vehicle_type='moto', price_monthly='39,90', price_fiber_client='35,00', badge='Mais contratado'), allow_redirects=False)
+r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, name='Plano Moto Teste', vehicle_type='moto', price_monthly='41,30', price_fiber_client='35,00', badge='Mais contratado'), allow_redirects=False)
 pid = id_from_location(r)
 check('Plano criado', r.status_code == 302 and pid, r.status_code)
 home = public('/').text
-check('Plano novo aparece no site (página inicial)', 'Plano Moto Teste' in home and '39,90' in home and 'Mais contratado' in home)
+check('Plano novo aparece no site (página inicial)', 'Plano Moto Teste' in home and '41,30' in home and 'Mais contratado' in home)
 check('Plano de moto aparece em /rastreador-para-moto/', 'Plano Moto Teste' in public('/rastreador-para-moto/').text)
 check('Plano de moto NÃO aparece em /rastreador-para-carro/', 'Plano Moto Teste' not in public('/rastreador-para-carro/').text)
 check('Benefícios do plano aparecem', 'Benefício A' in home and 'Benefício B' in home)
@@ -87,16 +87,16 @@ check('Validação: nome vazio e preço inválido são recusados', r.status_code
 
 print('\n== 3. Edição de preços ==')
 t = token(s, f'/admin/planos/{pid}')
-r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, id=str(pid), name='Plano Moto Teste', vehicle_type='moto', price_monthly='44,90', price_fiber_client='38,00', badge='Melhor custo-benefício'), allow_redirects=False)
+r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, id=str(pid), name='Plano Moto Teste', vehicle_type='moto', price_monthly='47,30', price_fiber_client='36,70', badge='Melhor custo-benefício'), allow_redirects=False)
 home = public('/').text
-check('Novo preço aparece no site', '44,90' in home and '38,00' in home and '39,90' not in home)
+check('Novo preço aparece no site', '47,30' in home and '36,70' in home and '41,30' not in home)
 check('Nova etiqueta aparece no site', 'Melhor custo-benefício' in html.unescape(home))
-r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, id=str(pid), name='Plano Moto Teste', vehicle_type='moto', price_monthly='44,90', price_promo='29,90', promo_label='Oferta', promo_until='2000-01-01'), allow_redirects=False)
-check('Promoção vencida não aparece', '29,90' not in public('/').text)
-r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, id=str(pid), name='Plano Moto Teste', vehicle_type='moto', price_monthly='44,90', price_promo='29,90', promo_label='Oferta', promo_until='2099-12-31'), allow_redirects=False)
+r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, id=str(pid), name='Plano Moto Teste', vehicle_type='moto', price_monthly='47,30', price_promo='27,10', promo_label='Oferta', promo_until='2000-01-01'), allow_redirects=False)
+check('Promoção vencida não aparece', '27,10' not in public('/').text)
+r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, id=str(pid), name='Plano Moto Teste', vehicle_type='moto', price_monthly='47,30', price_promo='27,10', promo_label='Oferta', promo_until='2099-12-31'), allow_redirects=False)
 home = public('/').text
-check('Promoção válida aparece com preço antigo riscado', '29,90' in home and '<s>R$ 44,90</s>' in home)
-check('Schema.org Offer usa o preço promocional', '"price":"29.90"' in home)
+check('Promoção válida aparece com preço antigo riscado', '27,10' in home and '<s>R$ 47,30</s>' in home)
+check('Schema.org Offer usa o preço promocional', '"price":"27.10"' in home)
 
 print('\n== 4. Ativação, desativação, ordem e duplicação ==')
 t = token(s, '/admin/planos')
@@ -165,7 +165,7 @@ files = {'image_id_file': ('banner-teste.png', png_bytes(), 'image/png')}
 r = s.post(BASE + '/admin/banners/salvar', data={'_csrf': t, 'id': '', 'title': 'Banner de teste {preco_fibra}', 'subtitle': 'Sub', 'button_text': 'Ver', 'button_link': '', 'image_id': '', 'image_id_alt': 'Banner de teste', 'page_id': '', 'active': '1', 'sort_order': '0'}, files=files, allow_redirects=False)
 bid = id_from_location(r)
 home = public('/').text
-check('Banner novo aparece no site com preço dinâmico', 'Banner de teste R$ 50,00' in home)
+check('Banner novo aparece no site com preço dinâmico', 'Banner de teste R$ 29,90' in home)
 m = re.search(r'src="(/uploads/[^"]+\.webp)" alt="Banner de teste"', home)
 check('Imagem enviada foi convertida para WebP e exibida com alt', bool(m))
 if m: check('Arquivo da imagem é servido', public(m.group(1)).status_code == 200)
@@ -194,7 +194,7 @@ check('Mensagem específica para motos', r.headers['Location'].endswith('text=Ms
 r = public('/whatsapp?origem=veiculos&veiculo=carro&pagina=/')
 check('Mensagem específica para carros', r.headers['Location'].endswith('text=Msg%20carro%20teste'))
 r = public('/whatsapp?origem=plano&plano=2&pagina=/')
-check('Mensagem específica do plano com nome e preço', 'Quero%20o%20plano%20Carro%20por%20R%24%2060%2C00' in r.headers['Location'], r.headers.get('Location'))
+check('Mensagem específica do plano com nome e preço', 'Quero%20o%20plano%20Carro%20por%20R%24%2049%2C90' in r.headers['Location'], r.headers.get('Location'))
 check('Botão flutuante usa novo texto', 'Fale conosco' in public('/').text)
 requests.get(BASE + '/whatsapp?origem=x', headers={'User-Agent': 'Googlebot/2.1'}, allow_redirects=False)
 page = s.get(BASE + '/admin/cliques').text
@@ -336,6 +336,9 @@ s.post(BASE + f'/admin/blog/{bid}/excluir', data={'_csrf': t}, allow_redirects=F
 check('Artigo excluído some do site', public('/blog/rastreador-gps/').status_code == 404)
 
 print('\n== 15. Formulário de contato ==')
+check('Formulário fica fora do site por padrão', 'action="/contato/enviar"' not in public('/').text)
+t = token(s, '/admin/contato')
+s.post(BASE + '/admin/contato', data={'_csrf': t, 'company_name': 'OctorLink', 'lead_form_enabled': '1', 'contact_city': 'Eunápolis', 'contact_state': 'BA'}, allow_redirects=False)
 import time
 def lead(**kw):
     d = {'nome': 'Cliente Teste', 'telefone': '(73) 98888-7777', 'email': '', 'interesse': 'moto', 'mensagem': 'Quero saber mais',
@@ -386,7 +389,7 @@ check('Link extra do menu aparece (e link inseguro é ignorado)', 'href="https:/
 s.post(BASE + '/admin/contato', data={'_csrf': t, 'company_name': 'OctorLink', 'nav_extra_links': '', 'contact_address': 'Rua Teste, 100', 'contact_city': 'Eunápolis', 'contact_state': 'BA'}, allow_redirects=False)
 h = public('/').text
 check('Com endereço cadastrado, Schema vira LocalBusiness; formulário pode ser desligado', 'LocalBusiness' in ld_types(h) and 'action="/contato/enviar"' not in h)
-s.post(BASE + '/admin/contato', data={'_csrf': t, 'company_name': 'OctorLink', 'lead_form_enabled': '1', 'contact_city': 'Eunápolis', 'contact_state': 'BA'}, allow_redirects=False)
+s.post(BASE + '/admin/contato', data={'_csrf': t, 'company_name': 'OctorLink', 'contact_city': 'Eunápolis', 'contact_state': 'BA'}, allow_redirects=False)
 
 print('\n== 17. Backup, restauração e atualização ==')
 bk = s.get(BASE + '/admin/backup').text; t = csrf_of(bk)

@@ -23,6 +23,7 @@ As instalações novas já saem com o banco completo e não precisam disto.
 | `database/migrations/002_segunda_etapa.sql` | Campos novos em páginas (`robots_follow`, `focus_keyword`) e planos (`category`, `icon`, `button_text`, `contract_link`, `seo_title`, `meta_description`, preço mensal opcional para "sob consulta"); tabelas `posts` (blog), `leads` (formulário) e `migrations`; troca da URL de Eunápolis para `/rastreador-veicular-em-eunapolis/` com 301 da antiga. |
 
 | `database/migrations/003_artigos_blog.sql` | Publica os 6 artigos iniciais do blog (só se o endereço do artigo ainda não existir). Depois, edite ou despublique pelo painel em Blog. |
+| `database/migrations/004_planos_dezembro.sql` | Atualiza os 9 planos (ordem, descrições, benefícios, preços e preço de cliente fibra com R$ 10,00 a menos, editável por plano), ajusta os textos de preço para "a partir de" e tira o formulário de contato do site (religa em Empresa e contato). Substitui os dados atuais desses planos. |
 
 Cada migração roda uma única vez (fica registrada na tabela `migrations`).
 

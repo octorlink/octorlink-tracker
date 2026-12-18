@@ -89,7 +89,13 @@ class Plan
     {
         static $tokens = null;
         if ($tokens === null) {
-            $plans = self::published('todos');
+            // Valores de referência: planos de carro e moto (o produto principal).
+            // Sem eles publicados, usa todos os planos.
+            $all = self::published('todos');
+            $plans = array_values(array_filter($all, function ($p) { return in_array($p['vehicle_type'], ['carro', 'moto', 'todos'], true); }));
+            if (!$plans) {
+                $plans = $all;
+            }
             $regular = [];
             $fiber = [];
             $inst = [];
