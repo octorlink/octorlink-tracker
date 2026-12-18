@@ -2,7 +2,7 @@
 /** Histórico de preços e condições. Variáveis: $rows */
 use App\Core\Auth;
 
-$labels = ['publish' => 'Publicação', 'restore' => 'Restauração publicada', 'baseline' => 'Versão inicial'];
+$labels = ['publish' => 'Publicação', 'restore' => 'Restauração publicada', 'baseline' => 'Versão inicial', 'system' => 'Atualização do sistema'];
 ?>
 <div class="page-head">
   <a class="back-link" href="/admin/precos">← Preços e Condições Comerciais</a>

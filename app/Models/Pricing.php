@@ -372,12 +372,28 @@ class Pricing
     /** Primeira entrada do histórico: os valores que já existiam antes do módulo. */
     public static function ensureBaseline()
     {
-        if ((int) DB::value('SELECT COUNT(*) FROM pricing_history') === 0) {
+        $current = self::currentState();
+        $last = DB::one('SELECT snapshot FROM pricing_history ORDER BY id DESC LIMIT 1');
+        if (!$last) {
             DB::insert('pricing_history', [
                 'action' => 'baseline', 'user_id' => null, 'user_name' => '',
                 'summary' => 'Valores que já estavam no site quando o módulo de preços foi ativado.',
-                'snapshot' => json_encode(self::currentState(), JSON_UNESCAPED_UNICODE),
+                'snapshot' => json_encode($current, JSON_UNESCAPED_UNICODE),
             ]);
+            return;
+        }
+        // Valores mudados fora deste módulo (ex.: atualização do sistema): registra no histórico
+        $snap = json_decode($last['snapshot'], true);
+        if (is_array($snap) && isset($snap['plans'])) {
+            $snap += ['names' => [], 'settings' => []];
+            $changes = self::diff($snap, $current);
+            if ($changes) {
+                DB::insert('pricing_history', [
+                    'action' => 'system', 'user_id' => null, 'user_name' => '',
+                    'summary' => implode("\n", $changes),
+                    'snapshot' => json_encode($current, JSON_UNESCAPED_UNICODE),
+                ]);
+            }
         }
     }
 

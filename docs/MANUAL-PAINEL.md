@@ -54,6 +54,13 @@ Plano novo começa sem preço, e o site mostra "Consulte condições" até você
 
 Status: **Publicado** (aparece no site), **Rascunho** (preparando) e **Inativo** (pausado).
 
+Na instalação, só **Moto** e **Carro** vêm publicados (R$ 60,00 sem fibra, R$ 50,00 com fibra
+OctorLink ativa; instalação R$ 100,00 e grátis). Linha Pesada, Bicicleta Elétrica, Moto Elétrica,
+Monitoramento de Pessoas, Infantil, Pets e Objetos vêm **inativos e sem preço**, aguardando
+confirmação comercial. Para lançar um deles: publique os valores em Preços e Condições Comerciais e
+depois ative o plano aqui. Não inclua nos benefícios recursos sem confirmação técnica (bloqueio
+remoto, cerca eletrônica, telemetria, câmeras, controle de combustível).
+
 ## Preços e Condições Comerciais
 
 É a **única fonte** de valores e condições do site. Cards dos planos, página inicial, banners,

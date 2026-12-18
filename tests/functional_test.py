@@ -95,6 +95,10 @@ def set_prices(s, pid, acao='publicar', cc=None, **fields):
     d['acao'] = acao
     return s.post(BASE + '/admin/precos', data=d, allow_redirects=False)
 
+def card(h, name):
+    m = re.search(r'<article class="plan-card[^"]*" id="plano-[^"]*">(?:(?!</article>).)*?>' + re.escape(name) + r'</a></h3>.*?</article>', h, re.S)
+    return m.group(0) if m else ''
+
 def id_from_location(r):
     m = re.search(r'/(\d+)$', r.headers.get('Location', '')); return int(m.group(1)) if m else None
 
@@ -114,6 +118,19 @@ check('POST com token CSRF inválido é rejeitado (403)', r.status_code == 403 a
 r = s.get(BASE + '/admin')
 check('Painel envia CSP e X-Frame-Options', 'frame-ancestors' in r.headers.get('Content-Security-Policy', '') and r.headers.get('X-Frame-Options') == 'DENY')
 check('Painel não é indexado', 'noindex' in r.headers.get('X-Robots-Tag', ''))
+
+print('\n== 1b. Condições comerciais de fábrica (instalação nova) ==')
+h0 = public('/').text
+check('Carro e moto: R$ 60,00 sem fibra e R$ 50,00 com fibra', 'R$ 60,00' in card(h0, 'Carro') and 'R$ 50,00/mês' in card(h0, 'Carro') and 'R$ 60,00' in card(h0, 'Moto') and 'R$ 50,00/mês' in card(h0, 'Moto'))
+check('Instalação R$ 100,00 sem fibra e grátis com fibra', 'Instalação: <strong>R$ 100,00</strong>' in card(h0, 'Carro') and 'instalação <strong>grátis</strong>' in card(h0, 'Carro'))
+check('Só carro e moto publicados; demais modalidades desativadas', all(n not in h0 for n in ['Linha Pesada', 'Bicicleta Elétrica', 'Moto Elétrica', 'Monitoramento de Pessoas', 'Monitoramento Infantil', 'Monitoramento de Pets', 'Monitoramento de Objetos']) and public('/planos/rastreador-linha-pesada/').status_code == 404)
+site_txt = ' '.join(public(u).text for u in ['/', '/rastreador-para-carro/', '/rastreador-para-moto/', '/rastreamento-de-frotas/', '/rastreador-veicular-em-eunapolis/', '/planos/rastreador-para-carro/', '/planos/rastreador-para-moto/'])
+bad = re.findall(r'Bloqueio remoto|Cercas? eletr|Telemetria|câmeras|Controle de combustível', site_txt)
+check('Nenhum recurso sem confirmação técnica publicado', not bad, bad[:3])
+check('Nenhum preço antigo no site', not re.search(r'R\$ (39|49|59|24|29|14|19),90', site_txt))
+check('Banner, barra de aviso e destaque usam os valores publicados', 'a partir de R$ 50,00/mês, com instalação grátis' in h0 and 'callout-big">R$ 0,00' in h0)
+loc0 = public('/whatsapp?origem=plano&plano=2').headers.get('Location', '')
+check('Mensagem padrão do WhatsApp do plano não traz preço fixo', 'plano%20Carro' in loc0 and not re.search(r'(39|49|59)%2C90', loc0), loc0)
 
 print('\n== 2. Cadastro de planos ==')
 t = token(s, '/admin/planos/novo')
@@ -213,7 +230,7 @@ files = {'image_id_file': ('banner-teste.png', png_bytes(), 'image/png')}
 r = s.post(BASE + '/admin/banners/salvar', data={'_csrf': t, 'id': '', 'title': 'Banner de teste {preco_fibra}', 'subtitle': 'Sub', 'button_text': 'Ver', 'button_link': '', 'image_id': '', 'image_id_alt': 'Banner de teste', 'page_id': '', 'active': '1', 'sort_order': '0'}, files=files, allow_redirects=False)
 bid = id_from_location(r)
 home = public('/').text
-check('Banner novo aparece no site com preço dinâmico', 'Banner de teste R$ 29,90' in home)
+check('Banner novo aparece no site com preço dinâmico', 'Banner de teste R$ 50,00' in home)
 m = re.search(r'src="(/uploads/[^"]+\.webp)" alt="Banner de teste"', home)
 check('Imagem enviada foi convertida para WebP e exibida com alt', bool(m))
 if m: check('Arquivo da imagem é servido', public(m.group(1)).status_code == 200)
@@ -242,7 +259,7 @@ check('Mensagem específica para motos', r.headers['Location'].endswith('text=Ms
 r = public('/whatsapp?origem=veiculos&veiculo=carro&pagina=/')
 check('Mensagem específica para carros', r.headers['Location'].endswith('text=Msg%20carro%20teste'))
 r = public('/whatsapp?origem=plano&plano=2&pagina=/')
-check('Mensagem específica do plano com nome e preço', 'Quero%20o%20plano%20Carro%20por%20R%24%2049%2C90' in r.headers['Location'], r.headers.get('Location'))
+check('Mensagem específica do plano com nome e preço', 'Quero%20o%20plano%20Carro%20por%20R%24%2060%2C00' in r.headers['Location'], r.headers.get('Location'))
 check('Botão flutuante usa novo texto', 'Fale conosco' in public('/').text)
 requests.get(BASE + '/whatsapp?origem=x', headers={'User-Agent': 'Googlebot/2.1'}, allow_redirects=False)
 page = s.get(BASE + '/admin/cliques').text
@@ -461,9 +478,6 @@ check('Backup de segurança automático salvo antes de restaurar', 'antes-da-res
 check('Backup exige login', requests.post(BASE + '/admin/backup/baixar', headers=UA, allow_redirects=False).status_code == 302)
 
 print('\n== 18. Preços e Condições Comerciais ==')
-def card(h, name):
-    m = re.search(r'<article class="plan-card[^"]*" id="plano-[^"]*">(?:(?!</article>).)*?>' + re.escape(name) + r'</a></h3>.*?</article>', h, re.S)
-    return m.group(0) if m else ''
 ed = s.get(BASE + '/admin/precos').text
 check('Seção "Preços e Condições Comerciais" no menu do painel', 'href="/admin/precos"' in ed and 'Preços e Condições Comerciais' in ed)
 m = re.search(r'id="plano-(\d+)"[^>]*data-plan-pricing="rastreador-para-carro"', ed)
@@ -472,7 +486,7 @@ check('Editor lista os planos com seus valores', car > 0 and 'Condições comerc
 check('Formulário de Planos não tem mais campos de preço (fonte única)', 'name="price_monthly"' not in s.get(BASE + f'/admin/planos/{car}').text)
 before = public('/').text
 r = set_prices(s, car, acao='salvar', price_monthly='54,90')
-check('Salvar rascunho não muda o site', r.status_code == 302 and 'R$ 54,90' not in public('/').text and 'R$ 49,90' in public('/').text)
+check('Salvar rascunho não muda o site', r.status_code == 302 and 'R$ 54,90' not in public('/').text and 'R$ 60,00' in public('/').text)
 check('Painel avisa que há rascunho não publicado', 'Rascunho não publicado' in s.get(BASE + '/admin/precos').text)
 pv = s.get(BASE + '/admin/precos/previa')
 check('Prévia mostra o rascunho (logado, noindex)', pv.status_code == 200 and 'R$ 54,90' in pv.text and 'noindex' in pv.text and 'Prévia de preços' in pv.text)
@@ -481,20 +495,20 @@ pvp = s.get(BASE + '/admin/precos/previa?pagina=planos/rastreador-para-carro')
 check('Prévia da página do plano', 'R$ 54,90' in pvp.text and '"price":"54.90"' in pvp.text)
 r = set_prices(s, car, acao='publicar', price_monthly='54,90')
 home = public('/').text
-check('Publicar atualiza o card do plano no site', 'R$ 54,90' in card(home, 'Carro') and 'R$ 49,90' not in card(home, 'Carro'))
+check('Publicar atualiza o card do plano no site', 'R$ 54,90' in card(home, 'Carro') and 'R$ 60,00' not in card(home, 'Carro'))
 check('Publicar atualiza os dados estruturados (Offer)', '"price":"54.90"' in public('/planos/rastreador-para-carro/').text)
 wt = token(s, '/admin/whatsapp')
 s.post(BASE + '/admin/whatsapp', data=dict(base_wa, whatsapp_msg_plan='Quero o plano {plano} de {preco}', _csrf=wt), allow_redirects=False)
 loc = public('/whatsapp?origem=plano&plano=%d' % car).headers.get('Location', '')
 check('Mensagem do WhatsApp do plano usa o preço publicado', 'R%24%2054%2C90' in loc or 'R%24+54%2C90' in loc, loc)
 hist = s.get(BASE + '/admin/precos/historico').text
-check('Histórico registra quem publicou e o que mudou', 'Admin Teste' in hist and 'R$ 49,90 → R$ 54,90' in html.unescape(hist))
+check('Histórico registra quem publicou e o que mudou', 'Admin Teste' in hist and 'R$ 60,00 → R$ 54,90' in html.unescape(hist))
 check('Histórico guarda a versão inicial', 'Versão inicial' in hist)
 ids = [int(x) for x in re.findall(r'/admin/precos/historico/(\d+)/restaurar', hist)]
 r = s.post(BASE + f'/admin/precos/historico/{min(ids)}/restaurar', data={'_csrf': csrf_of(hist)}, allow_redirects=True)
 check('Restaurar carrega a versão anterior como rascunho (site ainda não muda)', 'carregados como rascunho' in r.text and 'R$ 54,90' in public('/').text)
 set_prices(s, car, acao='publicar')
-check('Publicar a versão restaurada volta o valor anterior', 'R$ 49,90' in card(public('/').text, 'Carro') and 'R$ 54,90' not in public('/').text)
+check('Publicar a versão restaurada volta o valor anterior', 'R$ 60,00' in card(public('/').text, 'Carro') and 'R$ 54,90' not in public('/').text)
 
 # Fiber discount, installation and tokens
 set_prices(s, car, install_fee_fiber='30,00')
@@ -506,9 +520,10 @@ check('Despublicado: página do plano sem Offer', 'Product' not in ld_types(publ
 set_prices(s, car, cc={'cc_missing_mode': 'ocultar'})
 check('Regra "ocultar": plano sem preço some das listas', '>Carro</a></h3>' not in public('/').text)
 set_prices(s, car, pricing_published=True, cc={'cc_missing_mode': 'consulte'})
-check('Republicar volta o plano com o preço', '>Carro</a></h3>' in public('/').text and 'R$ 49,90' in public('/').text)
+check('Republicar volta o plano com o preço', '>Carro</a></h3>' in public('/').text and 'R$ 60,00' in public('/').text)
 set_prices(s, car, price_on_request=True)
-check('"Sob consulta" mostra o texto configurado', 'Consulte condições' in public('/rastreador-para-carro/').text and 'R$ 49,90' not in public('/rastreador-para-carro/').text)
+hc = card(public('/rastreador-para-carro/').text, 'Carro')
+check('"Sob consulta" mostra o texto configurado', 'Consulte condições' in hc and 'R$' not in hc)
 set_prices(s, car, price_on_request=False, install_fee_promo='50,00', install_promo_label='Instalação promocional', special_discount_text='Desconto de teste para empresas')
 h = public('/rastreador-para-carro/').text
 check('Instalação promocional e desconto especial aparecem no card', 'Instalação promocional' in h and 'R$ 50,00' in h and 'Desconto de teste para empresas' in h)
@@ -541,7 +556,7 @@ hist = s.get(BASE + '/admin/precos/historico').text
 ids = [int(x) for x in re.findall(r'/admin/precos/historico/(\d+)/restaurar', hist)]
 s.post(BASE + f'/admin/precos/historico/{min(ids)}/restaurar', data={'_csrf': csrf_of(hist)})
 set_prices(s, car, acao='publicar')
-check('Restaurar a versão inicial devolve todos os preços', 'R$ 49,90' in public('/').text and 'R$ 29,90' in public('/').text)
+check('Restaurar a versão inicial devolve todos os preços', 'R$ 60,00' in public('/').text and 'R$ 50,00' in public('/').text)
 tx = s.get(BASE + '/admin/textos').text
 bid = re.search(r'name="(b\d+)"[^>]*>[^<]*\{instalacao_fibra_valor\}', tx) or re.search(r'name="(b\d+)" value="\{instalacao_fibra_valor\}"', tx)
 if bid:

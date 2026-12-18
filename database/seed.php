@@ -105,16 +105,16 @@ return function () {
 
         ['Planos', 'plans.kicker', 'Selo acima do título', 'text', 'Rastreador veicular em Eunápolis'],
         ['Planos', 'plans.title', 'Título (use *asteriscos* para destacar)', 'text', 'Planos para *Eunápolis*'],
-        ['Planos', 'plans.subtitle', 'Subtítulo', 'textarea', 'Rastreamento para carro, moto, linha pesada, veículos elétricos, pessoas, pets e objetos. Cliente de internet fibra OctorLink tem mensalidade menor em todos os planos.'],
+        ['Planos', 'plans.subtitle', 'Subtítulo', 'textarea', 'Rastreamento para carro e moto, com instalação feita pela equipe da OctorLink. Cliente de internet fibra OctorLink tem mensalidade menor e instalação {instalacao_fibra}.'],
         ['Planos', 'plans.price_label', 'Rótulo do preço', 'text', 'A partir de'],
         ['Planos', 'plans.fiber_label', 'Rótulo do preço para cliente fibra', 'text', 'Cliente fibra OctorLink'],
         ['Planos', 'plans.button', 'Texto do botão dos planos', 'text', 'Contratar pelo WhatsApp'],
         ['Planos', 'plans.callout_title', 'Quadro abaixo dos planos: título (vazio para esconder)', 'text', 'Já é cliente da internet OctorLink?'],
         ['Planos', 'plans.callout_text', 'Quadro abaixo dos planos: texto', 'text', 'Mensalidade menor e instalação {instalacao_fibra} para quem tem a fibra OctorLink ativa.'],
         ['Planos', 'plans.callout_label', 'Quadro abaixo dos planos: rótulo do preço', 'text', 'Cliente fibra, a partir de'],
-        ['Planos', 'plans.callout2_title', 'Segundo quadro (ex.: plano com bloqueio): título. Preencha título e preço para exibir', 'text', ''],
-        ['Planos', 'plans.callout2_text', 'Segundo quadro: texto', 'text', 'Qualquer veículo com bloqueio remoto, para mais segurança.'],
-        ['Planos', 'plans.callout2_label', 'Segundo quadro: rótulo do preço', 'text', 'Qualquer veículo com bloqueio'],
+        ['Planos', 'plans.callout2_title', 'Segundo quadro: título. Preencha título e valor para exibir', 'text', ''],
+        ['Planos', 'plans.callout2_text', 'Segundo quadro: texto', 'text', ''],
+        ['Planos', 'plans.callout2_label', 'Segundo quadro: rótulo do valor', 'text', ''],
         ['Planos', 'plans.callout2_price', 'Segundo quadro: valor automático (ex.: {menor_preco} ou {preco_fibra}). Preço digitado não é aceito', 'text', ''],
         ['Planos', 'plans.footnote', 'Observação abaixo dos planos', 'textarea', 'Condições confirmadas no momento da contratação.'],
 
@@ -197,7 +197,7 @@ return function () {
     foreach (require __DIR__ . '/seed_plans.php' as $sp) {
         $benefits = $sp['benefits'];
         unset($sp['benefits']);
-        $planId = DB::insert('plans', $sp + ['price_promo' => null, 'whatsapp_message' => '', 'status' => 'published']);
+        $planId = DB::insert('plans', $sp + ['price_promo' => null, 'whatsapp_message' => '']);
         foreach ($benefits as $i => $b) {
             DB::insert('plan_benefits', ['plan_id' => $planId, 'text' => $b, 'sort_order' => $i]);
         }
