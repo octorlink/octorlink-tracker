@@ -298,10 +298,24 @@ class SiteController
             if ($plan['install_promo_active'] && $plan['install_promo_label'] !== '') {
                 $body .= ' (' . e($plan['install_promo_label']) . ($plan['install_promo_until'] ? ' até ' . e(date_br($plan['install_promo_until'])) : '') . ')';
             }
+            if ($plan['adhesion_current'] !== null) {
+                $body .= ' e taxa de adesão de <strong>' . e(Pricing::feeLabel($plan['adhesion_current'])) . '</strong>';
+            }
             $body .= '.</p>';
             if ($plan['price_fiber'] !== null) {
                 $body .= '<p>Cliente da internet fibra OctorLink paga <strong>' . e(money($plan['price_fiber'])) . '/mês</strong>, com instalação <strong>'
-                    . e(Pricing::feeLabel($plan['install_fiber_current'])) . '</strong>.</p>';
+                    . e(Pricing::feeLabel($plan['install_fiber_current'])) . '</strong>'
+                    . ($plan['adhesion_fiber_current'] !== null ? ' e taxa de adesão de <strong>' . e(Pricing::feeLabel($plan['adhesion_fiber_current'])) . '</strong>' : '') . '.</p>';
+            }
+            if ($plan['price_items']) {
+                $body .= '<ul>';
+                foreach ($plan['price_items'] as $it) {
+                    $parts = [];
+                    if ($it['price'] !== null) { $parts[] = e(Pricing::feeLabel($it['price'])); }
+                    if ($it['price_fiber'] !== null) { $parts[] = 'cliente fibra: ' . e(Pricing::feeLabel($it['price_fiber'])); }
+                    $body .= '<li><strong>' . e($it['label']) . ':</strong> ' . implode(' · ', $parts) . '</li>';
+                }
+                $body .= '</ul>';
             }
         }
         $planConds = Pricing::planConditions($plan);
@@ -594,6 +608,8 @@ class SiteController
                 '{preco}' => $plan['price_current'] === null ? $missing : money($plan['price_current']),
                 '{preco_fibra}' => $plan['price_fiber'] === null ? $missing : money($plan['price_fiber']),
                 '{instalacao}' => $plan['price_current'] === null ? $missing : Pricing::feeLabel($plan['install_current']),
+                '{instalacao_fibra}' => $plan['price_fiber'] === null ? $missing : Pricing::feeLabel($plan['install_fiber_current']),
+                '{adesao}' => $plan['adhesion_current'] === null ? '' : Pricing::feeLabel($plan['adhesion_current']),
             ]);
         } elseif ($vehicle !== '') {
             $msg = setting('whatsapp_msg_' . $vehicle, setting('whatsapp_msg_default'));

@@ -113,6 +113,8 @@ CREATE TABLE IF NOT EXISTS plans (
   install_promo_until    DATE          NULL,
   extra_fees_text        VARCHAR(255)  NOT NULL DEFAULT '',
   install_exemption_text VARCHAR(255)  NOT NULL DEFAULT '',
+  adhesion_fee           DECIMAL(10,2) NULL,                     -- taxa de adesão (vazio = não há)
+  adhesion_fee_fiber     DECIMAL(10,2) NULL,
   image_id               INT UNSIGNED  NULL,
   badge                  VARCHAR(60)   NOT NULL DEFAULT '',      -- ex.: Mais contratado
   is_featured            TINYINT(1)    NOT NULL DEFAULT 0,
@@ -240,6 +242,19 @@ CREATE TABLE IF NOT EXISTS whatsapp_clicks (
   referrer     VARCHAR(255) NOT NULL DEFAULT '',
   INDEX idx_time (clicked_at),
   INDEX idx_plan (plan_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Outros valores por plano, cadastrados em Preços e Condições Comerciais
+CREATE TABLE IF NOT EXISTS plan_price_items (
+  id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  plan_id      INT UNSIGNED  NOT NULL,
+  label        VARCHAR(120)  NOT NULL,
+  price        DECIMAL(10,2) NULL,
+  price_fiber  DECIMAL(10,2) NULL,
+  active       TINYINT(1)    NOT NULL DEFAULT 1,
+  sort_order   INT           NOT NULL DEFAULT 0,
+  INDEX idx_plan (plan_id),
+  CONSTRAINT fk_price_item_plan FOREIGN KEY (plan_id) REFERENCES plans(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Preços e condições comerciais: rascunho e histórico de versões publicadas --

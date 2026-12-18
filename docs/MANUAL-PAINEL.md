@@ -54,9 +54,8 @@ Plano novo começa sem preço, e o site mostra "Consulte condições" até você
 
 Status: **Publicado** (aparece no site), **Rascunho** (preparando) e **Inativo** (pausado).
 
-Na instalação, os 9 planos vêm publicados com o mesmo valor inicial: R$ 60,00/mês e instalação
-de R$ 100,00 para quem não é cliente; R$ 50,00/mês e instalação de R$ 50,00 para cliente fibra
-OctorLink ativa. Ajuste cada um em Preços e Condições Comerciais. Não inclua nos benefícios recursos sem confirmação técnica (bloqueio
+Na instalação, os 9 planos vêm publicados **sem preço** (o site mostra "Consulte condições").
+Os valores são cadastrados em Preços e Condições Comerciais. Não inclua nos benefícios recursos sem confirmação técnica (bloqueio
 remoto, cerca eletrônica, telemetria, câmeras, controle de combustível).
 
 ## Preços e Condições Comerciais
@@ -78,6 +77,19 @@ leem daqui. Nenhum preço fica no código.
    confira e publique. A primeira linha do histórico é a versão que já estava no site quando o
    módulo foi instalado.
 
+**Passo a passo para cadastrar ou editar um preço:**
+
+1. Menu **Preços e Condições Comerciais**.
+2. Clique no nome do plano (ex.: Carro) para abrir os campos.
+3. Preencha **Mensalidade (cliente sem fibra OctorLink)** e **Mensalidade (cliente com fibra
+   OctorLink)**, a instalação e, se houver, a taxa de adesão. Use vírgula: `60,00`.
+4. Para um valor que não tem campo próprio, use **Outros valores**: nome (ex.: Taxa de
+   reativação), valor sem fibra, valor com fibra e a chave **Ativo**.
+5. **Salvar e ver prévia** para conferir no site; depois **Publicar no site**.
+6. Para tirar um valor do site: apague o campo (vira "Consulte condições"), desligue *Publicar
+   preços e condições deste plano*, marque *Valor sob consulta* ou desligue a chave **Ativo** do
+   valor extra.
+
 **Por plano:**
 
 - **Publicação**: *Publicar preços e condições deste plano* (desligado = o site não mostra valores
@@ -85,16 +97,19 @@ leem daqui. Nenhum preço fica no código.
 - **Mensalidade**: cliente sem fibra, cliente com fibra OctorLink, mensalidade promocional (com
   texto e data final: depois da data o site volta ao preço normal sozinho), desconto especial,
   observação para cliente fibra e condições especiais de contratação.
-- **Instalação**: cliente sem fibra, cliente com fibra (`0` = grátis), *Instalação gratuita para
-  todos*, instalação promocional (com texto e data final), taxas adicionais, condições de isenção
-  e o texto de comodato do plano.
+- **Instalação e adesão**: instalação sem fibra e com fibra (`0` = grátis), *Instalação gratuita
+  para todos*, instalação promocional (com texto e data final), **taxa de adesão** sem e com fibra
+  (vazio = não há adesão), taxas adicionais, condições de isenção e o texto de comodato do plano.
+- **Outros valores**: qualquer valor comercial novo, com nome, valor sem fibra, valor com fibra e
+  ativar/desativar. Aparecem no card e na página do plano.
 
 **Regras gerais:** quando um plano não tem preço (vazio, despublicado ou sob consulta), o site
 **nunca inventa um valor**: mostra o texto configurado (padrão "Consulte condições") ou oculta o
 plano das listas, conforme a regra escolhida (geral ou do próprio plano). Frases curtas que usam
 um preço sem valor publicado (barra de aviso, banner, destaque) ficam ocultas.
 
-**Condições comerciais gerais:** comodato, descontos para clientes de fibra, elegibilidade,
+**Condições comerciais gerais:** comodato, descontos para clientes de fibra, condições para quem
+não tem internet OctorLink, elegibilidade,
 fidelidade, prazo de contrato, multas e cancelamento, pagamento, condições especiais, taxas
 adicionais, isenção da instalação e observações. Cada uma tem um texto e a chave **Publicar no
 site**. Só publique condições reais, aprovadas pela administração. As publicadas aparecem no quadro

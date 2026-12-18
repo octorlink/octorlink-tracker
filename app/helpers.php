@@ -351,7 +351,10 @@ function fill($text, $hideIfMissing = true, $html = false)
             if ($hideIfMissing) {
                 return '';
             }
-            $tokens[$tk] = mb_strtolower(App\Models\Pricing::missingText());
+            // Em frases de instalação, "consulte condições" não encaixa: usa um texto neutro
+            $tokens[$tk] = in_array($tk, ['{instalacao}', '{instalacao_fibra}'], true)
+                ? 'com condições informadas no atendimento'
+                : mb_strtolower(App\Models\Pricing::missingText());
         }
     }
     if ($html) {

@@ -37,7 +37,7 @@ class AdminController
                     'whatsapp_msg_carro' => ['label' => 'Mensagem para carros', 'type' => 'textarea', 'rows' => 2],
                     'whatsapp_msg_moto' => ['label' => 'Mensagem para motos', 'type' => 'textarea', 'rows' => 2],
                     'whatsapp_msg_frota' => ['label' => 'Mensagem para frotas', 'type' => 'textarea', 'rows' => 2],
-                    'whatsapp_msg_plan' => ['label' => 'Mensagem padrão dos planos', 'type' => 'textarea', 'rows' => 2, 'help' => '{plano} vira o nome do plano e {preco} o preço. Cada plano pode ter mensagem e link próprios em Planos > Botão de contratação.'],
+                    'whatsapp_msg_plan' => ['label' => 'Mensagem padrão dos planos', 'type' => 'textarea', 'rows' => 2, 'help' => '{plano} vira o nome do plano; {preco}, {preco_fibra}, {instalacao}, {instalacao_fibra} e {adesao} viram os valores publicados em Preços e Condições Comerciais (sem valor: "consulte condições"). Cada plano pode ter mensagem e link próprios em Planos > Botão de contratação.'],
                     'quote_link' => ['label' => 'Link do botão "Orçamento" (cabeçalho)', 'type' => 'link', 'help' => 'Vazio = abre o WhatsApp principal. Aceita /pagina/ ou https://'],
                     'contact_phone' => ['label' => 'Telefone', 'type' => 'text', 'help' => 'Vira link de ligação no site.'],
                     'contact_email' => ['label' => 'E-mail', 'type' => 'email'],

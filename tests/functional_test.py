@@ -8,6 +8,7 @@ Requer: pip install requests
 Atenção: o teste cria, altera e exclui registros. Rode em uma cópia de
 testes, nunca no banco de produção.
 """
+import urllib.parse
 import io, re, sys, struct, zlib, html, json
 import requests
 
@@ -123,20 +124,31 @@ r = s.get(BASE + '/admin')
 check('Painel envia CSP e X-Frame-Options', 'frame-ancestors' in r.headers.get('Content-Security-Policy', '') and r.headers.get('X-Frame-Options') == 'DENY')
 check('Painel não é indexado', 'noindex' in r.headers.get('X-Robots-Tag', ''))
 
-print('\n== 1b. Condições comerciais de fábrica (instalação nova) ==')
+print('\n== 1b. Instalação nova: nenhum valor comercial pré-definido ==')
 h0 = public('/').text
-check('Carro e moto: R$ 60,00 sem fibra e R$ 50,00 com fibra', 'R$ 60,00' in card(h0, 'Carro') and 'R$ 50,00/mês' in card(h0, 'Carro') and 'R$ 60,00' in card(h0, 'Moto') and 'R$ 50,00/mês' in card(h0, 'Moto'))
-check('Instalação R$ 100,00 sem fibra e R$ 50,00 com fibra', 'Instalação: <strong>R$ 100,00</strong>' in card(h0, 'Carro') and 'instalação <strong>R$ 50,00</strong>' in card(h0, 'Carro') and 'grátis' not in card(h0, 'Carro'))
-others = ['Linha Pesada', 'Bicicleta Elétrica', 'Moto Elétrica', 'Monitoramento de Pessoas', 'Monitoramento Infantil', 'Monitoramento de Pets', 'Monitoramento de Objetos']
-check('Demais modalidades no site com R$ 60,00 (R$ 50,00 com fibra)', all('R$ 60,00' in card(h0, n) and 'R$ 50,00/mês' in card(h0, n) for n in others), [n for n in others if 'R$ 60,00' not in card(h0, n)])
-check('Página de cada modalidade publica Offer de R$ 60,00', public('/planos/monitoramento-de-pets/').status_code == 200 and '"price":"60.00"' in public('/planos/monitoramento-de-pets/').text)
-site_txt = ' '.join(public(u).text for u in ['/', '/rastreador-para-carro/', '/rastreador-para-moto/', '/rastreamento-de-frotas/', '/rastreador-veicular-em-eunapolis/', '/planos/rastreador-para-carro/', '/planos/rastreador-para-moto/'])
+names = ['Moto', 'Carro', 'Linha Pesada', 'Bicicleta Elétrica', 'Moto Elétrica', 'Monitoramento de Pessoas', 'Monitoramento Infantil', 'Monitoramento de Pets', 'Monitoramento de Objetos']
+check('Todos os planos mostram "Consulte condições" (sem preço cadastrado)', all('Consulte condições' in card(h0, n) for n in names), [n for n in names if 'Consulte condições' not in card(h0, n)])
+site_txt = ' '.join(re.sub(r'<script.*?</script>', '', public(u).text, flags=re.S) for u in ['/', '/rastreador-para-carro/', '/rastreador-para-moto/', '/rastreamento-de-frotas/', '/rastreador-veicular-em-eunapolis/', '/como-funciona/', '/planos/rastreador-para-carro/', '/planos/monitoramento-de-pets/', '/blog/rastreador-cliente-fibra-octorlink/'])
+check('Nenhum valor em R$ no site sem cadastro no painel', 'R$' not in site_txt, re.findall(r'.{40}R\$.{20}', site_txt)[:3])
+check('Sem preço, não há Offer no Schema', 'Offer' not in public('/').text and 'Product' not in ld_types(public('/planos/rastreador-para-carro/').text))
+check('Frases que dependem de preço ficam ocultas (sem valor inventado)', 'a partir de /mês' not in site_txt and 'announce-text' not in h0)
 bad = re.findall(r'Bloqueio remoto|Cercas? eletr|Telemetria|câmeras|Controle de combustível', site_txt)
 check('Nenhum recurso sem confirmação técnica publicado', not bad, bad[:3])
-check('Nenhum preço antigo no site', not re.search(r'R\$ (39|49|59|24|29|14|19),90', site_txt))
-check('Banner, barra de aviso e destaque usam os valores publicados', 'a partir de R$ 50,00/mês, com instalação de R$ 50,00' in h0 and 'callout-big">R$ 50,00' in h0 and 'gratuita' not in h0)
 loc0 = public('/whatsapp?origem=plano&plano=2').headers.get('Location', '')
-check('Mensagem padrão do WhatsApp do plano não traz preço fixo', 'plano%20Carro' in loc0 and not re.search(r'(39|49|59)%2C90', loc0), loc0)
+check('WhatsApp do plano abre com mensagem do plano', loc0.startswith('https://wa.me/') and 'plano%20Carro' in loc0, loc0)
+
+print('\n== 1c. Cadastro de preços pelo painel ==')
+ed0 = s.get(BASE + '/admin/precos').text
+moto_id = int(re.search(r'id="plano-(\d+)"[^>]*data-plan-pricing="rastreador-para-moto"', ed0).group(1))
+car_id = int(re.search(r'id="plano-(\d+)"[^>]*data-plan-pricing="rastreador-para-carro"', ed0).group(1))
+for pid_ in (moto_id, car_id):
+    r = set_prices(s, pid_, price_monthly='60,00', price_fiber_client='50,00', install_fee='100,00', install_fee_fiber='50,00')
+check('Cadastrar preço e publicar', r.status_code == 302)
+h0 = public('/').text
+check('Preço cadastrado aparece no card', 'R$ 60,00' in card(h0, 'Carro') and 'R$ 50,00/mês' in card(h0, 'Carro') and 'Instalação: <strong>R$ 100,00</strong>' in card(h0, 'Carro'))
+check('Plano sem preço continua com "Consulte condições"', 'Consulte condições' in card(h0, 'Monitoramento de Pets') and 'R$' not in card(h0, 'Monitoramento de Pets'))
+check('Textos e banner passam a usar o valor publicado', 'a partir de R$ 50,00/mês, com instalação de R$ 50,00' in h0 and 'callout-big">R$ 50,00' in h0)
+check('Offer no Schema com o valor publicado', '"price":"60.00"' in public('/planos/rastreador-para-carro/').text)
 
 print('\n== 2. Cadastro de planos ==')
 t = token(s, '/admin/planos/novo')
@@ -507,14 +519,14 @@ hist = s.get(BASE + '/admin/precos/historico').text
 check('Histórico registra quem publicou e o que mudou', 'Admin Teste' in hist and 'R$ 60,00 → R$ 54,90' in html.unescape(hist))
 check('Histórico guarda a versão inicial', 'Versão inicial' in hist)
 ids = [int(x) for x in re.findall(r'/admin/precos/historico/(\d+)/restaurar', hist)]
-r = s.post(BASE + f'/admin/precos/historico/{min(ids)}/restaurar', data={'_csrf': csrf_of(hist)}, allow_redirects=True)
+r = s.post(BASE + f'/admin/precos/historico/{max(ids)}/restaurar', data={'_csrf': csrf_of(hist)}, allow_redirects=True)
 check('Restaurar carrega a versão anterior como rascunho (site ainda não muda)', 'carregados como rascunho' in r.text and 'R$ 54,90' in public('/').text)
 set_prices(s, car, acao='publicar')
 check('Publicar a versão restaurada volta o valor anterior', 'R$ 60,00' in card(public('/').text, 'Carro') and 'R$ 54,90' not in public('/').text)
 
 # Fiber discount, installation and tokens
 set_prices(s, car, install_fee_fiber='30,00')
-set_prices(s, car + 0, install_fee_fiber='0')
+set_prices(s, car, install_fee_fiber='50,00')
 r = set_prices(s, car, pricing_published=False)
 home = public('/').text
 check('Despublicar condições do plano: card mostra "Consulte condições"', 'R$' not in card(home, 'Carro') and 'Consulte condições' in card(home, 'Carro'))
@@ -556,9 +568,44 @@ home = public('/').text
 check('Sem preços publicados, nenhuma frase mostra valor inventado', 'R$ ' not in re.sub(r'<script.*?</script>', '', home, flags=re.S) and 'a partir de /mês' not in home)
 hist = s.get(BASE + '/admin/precos/historico').text
 ids = [int(x) for x in re.findall(r'/admin/precos/historico/(\d+)/restaurar', hist)]
-s.post(BASE + f'/admin/precos/historico/{min(ids)}/restaurar', data={'_csrf': csrf_of(hist)})
+s.post(BASE + f'/admin/precos/historico/{max(ids)}/restaurar', data={'_csrf': csrf_of(hist)})
 set_prices(s, car, acao='publicar')
-check('Restaurar a versão inicial devolve todos os preços', 'R$ 60,00' in public('/').text and 'R$ 50,00' in public('/').text)
+h = public('/').text
+check('Restaurar a versão anterior devolve todos os preços', 'R$ 60,00' in card(h, 'Carro') and 'R$ 60,00' in card(h, 'Moto'))
+
+# Taxa de adesão e outros valores cadastrados pelo painel
+d = pricing_form(s)
+d[f'plan[{car}][adhesion_fee]'] = '30,00'
+d[f'plan[{car}][items][0][label]'] = 'Taxa de reativação'; d[f'plan[{car}][items][0][price]'] = '40,00'; d[f'plan[{car}][items][0][price_fiber]'] = '20,00'; d[f'plan[{car}][items][0][active]'] = '1'
+d['acao'] = 'publicar'; s.post(BASE + '/admin/precos', data=d, allow_redirects=False)
+c = card(public('/').text, 'Carro')
+check('Cadastrar novo valor (adesão e valor extra) aparece no card', 'Adesão: <strong>R$ 30,00</strong>' in c and 'Taxa de reativação: <strong>R$ 40,00</strong>' in c and 'R$ 20,00' in c)
+check('Valor extra aparece na página do plano', 'Taxa de reativação:' in public('/planos/rastreador-para-carro/').text)
+d = pricing_form(s); d.pop(f'plan[{car}][items][0][active]', None); d['acao'] = 'publicar'
+s.post(BASE + '/admin/precos', data=d, allow_redirects=False)
+check('Desativar um valor extra tira do site (continua salvo no painel)', 'Taxa de reativação' not in public('/').text and pricing_form(s).get(f'plan[{car}][items][0][label]') == 'Taxa de reativação')
+d = pricing_form(s); d[f'plan[{car}][items][0][label]'] = ''; d[f'plan[{car}][adhesion_fee]'] = ''; d['acao'] = 'publicar'
+s.post(BASE + '/admin/precos', data=d, allow_redirects=False)
+check('Apagar o nome remove o valor extra; adesão vazia some do site', pricing_form(s).get(f'plan[{car}][items][0][label]') == '' and 'Adesão:' not in public('/').text)
+
+# WhatsApp contextualizado por plano
+wt = token(s, '/admin/whatsapp')
+s.post(BASE + '/admin/whatsapp', data=dict(base_wa, whatsapp_msg_plan='Quero o plano {plano}: {preco}, fibra {preco_fibra}, instalação {instalacao}', _csrf=wt), allow_redirects=False)
+loc = urllib.parse.unquote(public('/whatsapp?origem=plano&plano=%d' % car).headers.get('Location', ''))
+check('WhatsApp do plano com preço publicado', 'Quero o plano Carro: R$ 60,00, fibra R$ 50,00, instalação R$ 100,00' in loc, loc)
+pets = int(re.search(r'id="plano-(\d+)"[^>]*data-plan-pricing="monitoramento-de-pets"', s.get(BASE + '/admin/precos').text).group(1))
+loc = urllib.parse.unquote(public('/whatsapp?origem=plano&plano=%d' % pets).headers.get('Location', ''))
+check('WhatsApp de plano sem preço diz "consulte condições" (sem valor inventado)', 'Quero o plano Monitoramento de Pets: consulte condições' in loc, loc)
+
+# Persistência: sair e entrar de novo no painel
+set_prices(s, car, price_monthly='61,00')
+s.post(BASE + '/admin/logout', data={'_csrf': csrf_of(s.get(BASE + '/admin').text)}, allow_redirects=False)
+s2 = new_session(); login(s2)
+f2 = pricing_form(s2)
+check('Depois de sair e entrar, o painel mostra o valor salvo', f2.get(f'plan[{car}][price_monthly]') == '61,00', f2.get(f'plan[{car}][price_monthly]'))
+check('Site continua com o valor salvo', 'R$ 61,00' in card(public('/').text, 'Carro'))
+s = s2
+set_prices(s, car, price_monthly='60,00')
 tx = s.get(BASE + '/admin/textos').text
 bid = re.search(r'name="(b\d+)"[^>]*>[^<]*\{instalacao_fibra_valor\}', tx) or re.search(r'name="(b\d+)" value="\{instalacao_fibra_valor\}"', tx)
 if bid:

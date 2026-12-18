@@ -282,3 +282,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--purple); }
 .pending-list ul { margin: 6px 0 0; padding-left: 18px; }
 .history-summary { white-space: pre-line; font-size: .88rem; }
 @media (max-width: 720px) { .condition-row { grid-template-columns: 1fr; } .condition-row .field-checkbox { padding-top: 0; } }
+.price-items { display: grid; gap: 8px; margin-bottom: 12px; }
+.price-item { display: grid; grid-template-columns: minmax(180px, 2fr) 1fr 1fr auto; gap: 10px; align-items: center; }
+.price-item.has-error input { border-color: #e5484d; }
+@media (max-width: 820px) { .price-item { grid-template-columns: 1fr 1fr; } }

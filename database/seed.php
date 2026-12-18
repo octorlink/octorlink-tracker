@@ -46,6 +46,8 @@ return function () {
         'cc_comodato_curto'       => 'Equipamento em comodato',
         'cc_desconto_fibra'       => 'Cliente com internet fibra OctorLink ativa tem mensalidade a partir de {preco_fibra} e instalação {instalacao_fibra}.',
         'cc_desconto_fibra_on'    => '1',
+        'cc_sem_fibra'            => '',
+        'cc_sem_fibra_on'         => '0',
         'app_ios_url'             => 'https://apps.apple.com/br/app/octorlink-tracker/id6761153144',
         'contact_phone'           => '(73) 98226-4379',
         'contact_email'           => 'contato@octorlink.com',
@@ -105,7 +107,7 @@ return function () {
 
         ['Planos', 'plans.kicker', 'Selo acima do título', 'text', 'Rastreador veicular em Eunápolis'],
         ['Planos', 'plans.title', 'Título (use *asteriscos* para destacar)', 'text', 'Planos para *Eunápolis*'],
-        ['Planos', 'plans.subtitle', 'Subtítulo', 'textarea', 'Rastreamento para carro e moto, com instalação feita pela equipe da OctorLink. Cliente de internet fibra OctorLink tem mensalidade menor e instalação {instalacao_fibra}.'],
+        ['Planos', 'plans.subtitle', 'Subtítulo', 'textarea', 'Rastreamento para carro, moto e outras modalidades, com instalação feita pela equipe da OctorLink. Cliente de internet fibra OctorLink tem condições especiais.'],
         ['Planos', 'plans.price_label', 'Rótulo do preço', 'text', 'A partir de'],
         ['Planos', 'plans.fiber_label', 'Rótulo do preço para cliente fibra', 'text', 'Cliente fibra OctorLink'],
         ['Planos', 'plans.button', 'Texto do botão dos planos', 'text', 'Contratar pelo WhatsApp'],

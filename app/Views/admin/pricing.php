@@ -93,13 +93,26 @@ $planStatus = ['published' => 'publicado', 'draft' => 'rascunho', 'inactive' => 
         <?php endforeach; ?>
       </div>
       <?php endforeach; ?>
+      <h3 class="group-title">Outros valores</h3>
+      <p class="muted small">Cadastre qualquer outro valor comercial deste plano (ex.: taxa de reativação, segundo equipamento). Para remover, apague o nome. Linhas desativadas não aparecem no site.</p>
+      <?php $items = Pricing::itemsOf($state, $pid); $items[] = ['label' => '', 'price' => null, 'price_fiber' => null, 'active' => '1']; $items[] = ['label' => '', 'price' => null, 'price_fiber' => null, 'active' => '1']; ?>
+      <div class="price-items">
+        <?php foreach ($items as $n => $it): $base = 'plan[' . $pid . '][items][' . $n . ']'; ?>
+        <div class="price-item<?= $errorFor("plan.$pid.items.$n") ? ' has-error' : '' ?>">
+          <input type="text" name="<?= e($base) ?>[label]" value="<?= e($it['label']) ?>" maxlength="120" placeholder="Nome do valor (ex.: Taxa de reativação)" aria-label="Nome do valor">
+          <div class="input-prefix"><span>R$</span><input type="text" inputmode="decimal" name="<?= e($base) ?>[price]" value="<?= $it['price'] === null ? '' : e(money_number($it['price'])) ?>" placeholder="sem fibra" aria-label="Valor sem fibra"></div>
+          <div class="input-prefix"><span>R$</span><input type="text" inputmode="decimal" name="<?= e($base) ?>[price_fiber]" value="<?= $it['price_fiber'] === null ? '' : e(money_number($it['price_fiber'])) ?>" placeholder="com fibra" aria-label="Valor com fibra"></div>
+          <label class="switch"><input type="checkbox" name="<?= e($base) ?>[active]" value="1"<?= $it['active'] === '1' ? ' checked' : '' ?>><span class="switch-ui" aria-hidden="true"></span><span class="switch-label">Ativo</span></label>
+        </div>
+        <?php endforeach; ?>
+      </div>
       <p class="muted small">Nome, descrição, benefícios e botão deste plano ficam em <a href="/admin/planos/<?= $pid ?>">Planos</a>.</p>
     </details>
     <?php endforeach; ?>
 
     <section class="card form-section">
       <h2 class="card-title">Condições comerciais gerais</h2>
-      <p class="muted small">Preencha só condições reais, aprovadas pela administração. Cada condição aparece no site (quadro abaixo dos planos e páginas dos planos) apenas quando estiver marcada como publicada. Você pode usar {preco_fibra}, {menor_preco}, {instalacao}, {instalacao_fibra} e {desconto_fibra} nos textos.</p>
+      <p class="muted small">Preencha só condições reais, aprovadas pela administração. Cada condição aparece no site (quadro abaixo dos planos e páginas dos planos) apenas quando estiver marcada como publicada. Você pode usar {preco_fibra}, {menor_preco}, {instalacao}, {instalacao_fibra} e {desconto_fibra} nos textos; se o valor usado não estiver cadastrado, a condição não aparece.</p>
       <div class="fields fields-2">
         <?php foreach (['cc_section_title', 'cc_comodato_curto'] as $name):
           $f = $fieldDef(Pricing::GENERAL[$name]);

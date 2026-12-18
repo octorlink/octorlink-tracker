@@ -57,7 +57,7 @@ return [
             'sort_order' => ['label' => 'Ordem de exibição', 'type' => 'number', 'default' => 0, 'help' => 'Menor número aparece primeiro. Você também pode arrastar na lista.'],
             'button_text' => ['label' => 'Texto do botão', 'type' => 'text', 'max' => 80, 'placeholder' => 'Contratar pelo WhatsApp', 'help' => 'Vazio = texto padrão definido em Textos > Planos.'],
             'contract_link' => ['label' => 'Link de contratação', 'type' => 'url', 'help' => 'Vazio = abre o WhatsApp com a mensagem abaixo. Use um endereço começando com / ou https://'],
-            'whatsapp_message' => ['label' => 'Mensagem do WhatsApp deste plano', 'type' => 'textarea', 'rows' => 2, 'help' => 'Vazio = usa a mensagem padrão de planos. Use {plano} e {preco} para inserir nome e preço.'],
+            'whatsapp_message' => ['label' => 'Mensagem do WhatsApp deste plano', 'type' => 'textarea', 'rows' => 2, 'help' => 'Vazio = usa a mensagem padrão de planos. Use {plano}, {preco}, {preco_fibra}, {instalacao}, {instalacao_fibra} e {adesao}: os valores vêm de Preços e Condições Comerciais (sem valor cadastrado = "consulte condições").'],
             'seo_preview' => ['label' => 'Prévia no Google', 'type' => 'seo_preview', 'virtual' => true, 'prefix' => 'planos/'],
             'seo_title' => ['label' => 'SEO Title', 'type' => 'text', 'max' => 190, 'counter' => 60, 'help' => 'Vazio = "Nome do plano | OctorLink Tracker".'],
             'meta_description' => ['label' => 'Meta Description', 'type' => 'textarea', 'rows' => 2, 'max' => 320, 'counter' => 160, 'help' => 'Vazio = usa a descrição do plano.'],
