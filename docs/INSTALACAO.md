@@ -83,11 +83,9 @@ Entre em `https://octorlinktracker.com/admin` e revise:
 1. **WhatsApp**: número comercial do Tracker e mensagens. Vieram pré-preenchidos com o WhatsApp
    do site institucional (73 98226-4379). Troque se o Tracker tiver número próprio.
 2. **Contato**: endereço, CEP e horário de atendimento (ficaram vazios porque não foram informados).
-3. **Preços e Condições Comerciais**: confira os valores iniciais de carro e moto (R$ 60,00 sem
-   fibra com instalação de R$ 100,00; R$ 50,00 com fibra OctorLink ativa e instalação grátis;
-   comodato). Linha pesada, bicicleta e moto elétricas, pessoas, infantil, pets e objetos vêm
-   **desativados e sem preço** até a confirmação comercial: preencha os valores, publique e depois
-   ative o plano em **Planos**.
+3. **Preços e Condições Comerciais**: todos os planos vêm com o mesmo valor inicial: R$ 60,00/mês
+   e instalação de R$ 100,00 para quem não é cliente; R$ 50,00/mês e instalação de R$ 50,00 para
+   cliente fibra OctorLink ativa. Ajuste cada modalidade no painel e publique.
 4. **Benefícios**: os recursos do site institucional (tempo real, bloqueio remoto, cerca virtual,
    botão de pânico, central 24h etc.) vêm **desativados**, e os cards dos planos não citam
    bloqueio remoto, cerca eletrônica, telemetria, câmeras nem controle de combustível. Ative ou

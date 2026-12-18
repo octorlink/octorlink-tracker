@@ -54,11 +54,9 @@ Plano novo começa sem preço, e o site mostra "Consulte condições" até você
 
 Status: **Publicado** (aparece no site), **Rascunho** (preparando) e **Inativo** (pausado).
 
-Na instalação, só **Moto** e **Carro** vêm publicados (R$ 60,00 sem fibra, R$ 50,00 com fibra
-OctorLink ativa; instalação R$ 100,00 e grátis). Linha Pesada, Bicicleta Elétrica, Moto Elétrica,
-Monitoramento de Pessoas, Infantil, Pets e Objetos vêm **inativos e sem preço**, aguardando
-confirmação comercial. Para lançar um deles: publique os valores em Preços e Condições Comerciais e
-depois ative o plano aqui. Não inclua nos benefícios recursos sem confirmação técnica (bloqueio
+Na instalação, os 9 planos vêm publicados com o mesmo valor inicial: R$ 60,00/mês e instalação
+de R$ 100,00 para quem não é cliente; R$ 50,00/mês e instalação de R$ 50,00 para cliente fibra
+OctorLink ativa. Ajuste cada um em Preços e Condições Comerciais. Não inclua nos benefícios recursos sem confirmação técnica (bloqueio
 remoto, cerca eletrônica, telemetria, câmeras, controle de combustível).
 
 ## Preços e Condições Comerciais
@@ -104,7 +102,7 @@ site**. Só publique condições reais, aprovadas pela administração. As publi
 site já informava (comodato e desconto para cliente fibra); as demais começam vazias.
 
 **Valores automáticos nos textos** (Textos do site, banners, perguntas, páginas, artigos e
-condições): `{menor_preco}`, `{preco_fibra}`, `{instalacao}`, `{instalacao_fibra}` ("grátis" ou o
+condições): `{menor_preco}`, `{preco_fibra}`, `{instalacao}`, `{instalacao_fibra}` ("grátis" ou "de R$ 50,00", conforme o
 valor), `{instalacao_fibra_valor}` (sempre em R$), `{desconto_fibra}` e `{comodato_curto}`. Eles
 usam os planos de carro e moto publicados. Assim, nenhum texto precisa ter preço digitado.
 

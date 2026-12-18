@@ -556,7 +556,7 @@ class Pricing
             '{menor_preco}' => $regular ? money(min($regular)) : '',
             '{preco_fibra}' => $fiber ? money(min($fiber)) : '',
             '{instalacao}' => $inst ? self::feeLabel(min($inst)) : '',
-            '{instalacao_fibra}' => $instFiber ? self::feeLabel(min($instFiber)) : '',
+            '{instalacao_fibra}' => $instFiber ? ((float) min($instFiber) == 0 ? 'grátis' : 'de ' . money(min($instFiber))) : '',
             '{instalacao_fibra_valor}' => $instFiber ? money(min($instFiber)) : '',
             '{desconto_fibra}' => $discount ? money(min($discount)) : '',
         ];

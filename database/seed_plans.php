@@ -2,11 +2,11 @@
 /**
  * Planos iniciais do OctorLink Tracker.
  *
- * Condições comerciais confirmadas pela OctorLink (18/12/2026), válidas só para
- * carro e moto:
+ * Condições comerciais informadas pela OctorLink (18/12/2026), para todos os planos:
  *   - cliente sem fibra OctorLink: R$ 60,00/mês + instalação R$ 100,00;
- *   - cliente com fibra OctorLink ativa: R$ 50,00/mês + instalação gratuita.
- * As demais modalidades entram DESATIVADAS e sem preço, até confirmação comercial.
+ *   - cliente com fibra OctorLink ativa: R$ 50,00/mês + instalação R$ 50,00.
+ * As demais modalidades entram com o mesmo valor inicial (R$ 60,00 / R$ 50,00 com fibra),
+ * a pedido da OctorLink, para ajuste posterior em Preços e Condições Comerciais.
  * Benefícios: só os confirmados (bloqueio remoto, cerca eletrônica, telemetria,
  * câmeras e controle de combustível ficam de fora até confirmação técnica).
  *
@@ -15,17 +15,18 @@
  */
 $confirmado = [
     'price_monthly' => 60.00, 'price_fiber_client' => 50.00,
-    'install_fee' => 100.00, 'install_fee_fiber' => 0.00,
+    'install_fee' => 100.00, 'install_fee_fiber' => 50.00,
     'fiber_conditions' => 'Para clientes com internet fibra OctorLink ativa.',
     'comodato_text' => 'Equipamento em comodato, conforme contrato.',
     'status' => 'published',
 ];
-// Aguardando confirmação comercial: sem preço e fora do site
+// Demais modalidades: mesmo valor inicial (R$ 60,00 / R$ 50,00 com fibra), a ajustar no
+// painel (instalação R$ 100,00; R$ 50,00 com fibra).
 $aguardando = [
-    'price_monthly' => null, 'price_fiber_client' => null,
-    'install_fee' => null, 'install_fee_fiber' => null,
-    'fiber_conditions' => '', 'comodato_text' => '',
-    'status' => 'inactive',
+    'price_monthly' => 60.00, 'price_fiber_client' => 50.00,
+    'install_fee' => 100.00, 'install_fee_fiber' => 50.00,
+    'fiber_conditions' => 'Para clientes com internet fibra OctorLink ativa.', 'comodato_text' => '',
+    'status' => 'published',
 ];
 
 $plans = [
@@ -37,7 +38,7 @@ $plans = [
      'benefits' => ['Localização em tempo real', 'Histórico de rotas e paradas', 'Acompanhamento pelo aplicativo']] + $confirmado,
     ['name' => 'Linha Pesada', 'slug' => 'rastreador-linha-pesada', 'vehicle_type' => 'linha-pesada', 'category' => 'veiculos', 'icon' => '🚚',
      'description' => 'Para caminhões de carga em trânsito no eixo da BR-101 (norte–sul) e BR-367 (acesso a Porto Seguro e ao litoral).', 'badge' => '', 'is_featured' => 0,
-     'benefits' => ['Localização em tempo real']] + $aguardando,
+     'benefits' => ['Localização em tempo real']] + $confirmado,
     ['name' => 'Bicicleta Elétrica', 'slug' => 'rastreador-bicicleta-eletrica', 'vehicle_type' => 'bike-eletrica', 'category' => 'veiculos', 'icon' => '🚲',
      'description' => 'Sistema de localização para bike elétrica.', 'badge' => '', 'is_featured' => 0,
      'benefits' => ['Sistema de localização', 'Discreto e compacto', 'Evita furtos']] + $aguardando,

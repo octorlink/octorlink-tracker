@@ -212,7 +212,7 @@ $posts[] = [
 <h2>O que muda para o cliente fibra</h2>
 <ul>
 <li><strong>Mensalidade menor</strong> que a do plano para quem não é cliente da internet.</li>
-<li><strong>Instalação {instalacao_fibra}</strong> do rastreador.</li>
+<li><strong>Instalação {instalacao_fibra}</strong> para quem tem a fibra ativa.</li>
 </ul>
 <p>Os valores atualizados de cada plano estão sempre na <a href="/#planos">seção de planos</a> do site.</p>
 <h2>Quem pode aproveitar</h2>

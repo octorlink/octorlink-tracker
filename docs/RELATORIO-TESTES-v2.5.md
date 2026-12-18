@@ -1,36 +1,45 @@
 # Relatório de testes — OctorLink Tracker v2.5 (corrigida)
 
 Data: 18/12/2026. Ambiente de teste: PHP 8, MariaDB, servidor local, instalação nova.
-Resultado do teste automático: **165 de 165 verificações passaram** (`tests/functional_test.py`).
+Resultado do teste automático: **166 de 166 verificações passaram** (`tests/functional_test.py`).
 
-## O que foi corrigido nesta revisão
+## Condições comerciais aplicadas
+
+| | Quem não é cliente fibra | Cliente fibra OctorLink ativa |
+|---|---|---|
+| Mensalidade (todos os 9 planos) | R$ 60,00 | R$ 50,00 |
+| Instalação (todos os 9 planos) | R$ 100,00 | R$ 50,00 |
+
+Valor inicial igual para todas as modalidades, a pedido da OctorLink, para ajuste posterior em
+**Preços e Condições Comerciais**. Nada de preço fica no código: os valores estão no banco e só
+mudam pelo painel (rascunho, prévia, publicação, histórico e restauração). Textos, banners,
+perguntas, páginas e artigos recusam preço digitado à mão.
+
+## O que foi corrigido
 
 | Pedido | Situação |
 |---|---|
-| Carro e moto com R$ 60,00 (sem fibra) e R$ 50,00 (com fibra OctorLink ativa), instalação R$ 100,00 e grátis | Feito em `database/seed_plans.php` (instalação nova) e na migração `008_planos_confirmados.sql` (sites já instalados). |
-| Preços e condições editáveis só pelo painel | Valores ficam no banco e só são alterados em **Preços e Condições Comerciais** (rascunho, prévia, publicação, histórico, restauração). O cadastro de Planos não tem mais campos de preço. Textos, banners, perguntas, páginas e artigos recusam preço digitado (ex.: "R$ 49,90"). |
-| Linha pesada, bicicleta elétrica, pessoas, crianças, pets e objetos desativados | Entram **inativos e sem preço**. Moto elétrica também ficou desativada, porque só carro e moto têm condição confirmada. |
-| Não publicar bloqueio remoto, cerca eletrônica, telemetria, câmeras, controle de combustível | Retirados dos benefícios dos planos e do texto do "segundo quadro". Os blocos de benefícios com esses recursos já vinham desativados. Cards: "Localização em tempo real", "Histórico de rotas e paradas" (carro) e "Acompanhamento pelo aplicativo". |
-| Migração segura para instalações existentes | Cada valor só é trocado se ainda for o valor antigo de fábrica. Preço, status ou texto alterado à mão fica como está. A mudança é registrada no histórico de Preços e Condições como "Atualização do sistema". |
-| Textos, banners, páginas, cards e WhatsApp usando os valores publicados | Conferido no teste (seção 1b e 18): cards, barra de aviso, banner, quadro de destaque, páginas dos planos, Schema Offer e mensagem do WhatsApp com `{preco}`. |
+| Preços antigos em `seed_plans.php` | Trocados por R$ 60,00 / R$ 50,00 e instalação R$ 100,00 / R$ 50,00 em todos os planos. |
+| Migração para sites existentes | `008` aplica os valores; `009` cobre quem já tinha aplicado a primeira versão da 008. Cada valor só muda se ainda for o de fábrica. |
+| Benefícios sem confirmação técnica | Bloqueio remoto, cercas eletrônicas, telemetria/câmeras e controle de combustível saíram dos cards e do "segundo quadro". |
+| Textos que diziam "instalação grátis/gratuita" e "R$ 0" | Usam o valor publicado: hoje aparecem como "instalação de R$ 50,00" e "R$ 50,00 de instalação para cliente fibra". |
+| Cards, banners, páginas, WhatsApp, Schema | Conferidos no teste: todos mostram os valores publicados. |
 
 ## Testes da migração (site já instalado na versão 2.4)
 
 | Cenário | Resultado |
 |---|---|
-| Site sem alterações manuais | Carro e moto passam para R$ 60,00 / R$ 50,00, instalação R$ 100,00 / grátis; as outras 7 modalidades ficam inativas e sem preço; benefícios não confirmados saem dos cards; subtítulo dos planos atualizado. |
-| Site com alterações manuais (carro R$ 55,00, pets R$ 30,00 e subtítulo editado) | Carro mantém R$ 55,00 (só o preço de fibra, que ainda era o de fábrica, virou R$ 50,00); pets continua publicado com R$ 30,00; subtítulo editado não é tocado; moto e demais seguem a regra de fábrica. |
-| Site que já estava na 2.5 (com histórico de preços) | A migração 008 aparece no histórico como "Atualização do sistema", com a lista do que mudou (ex.: "Carro · Mensalidade (cliente sem fibra OctorLink): R$ 49,90 → R$ 60,00"). |
+| Site sem alterações manuais | Os 9 planos ficam publicados com R$ 60,00 / R$ 50,00 e instalação R$ 100,00 / R$ 50,00. |
+| Site com alterações manuais (carro R$ 55,00; pets R$ 30,00 e instalação R$ 20,00) | Carro mantém R$ 55,00; pets mantém R$ 30,00 e instalação R$ 20,00. Só os campos que ainda tinham o valor de fábrica foram atualizados. |
+| Site que já tinha aplicado a primeira versão da 008 (modalidades desativadas) | A 009 reativa as 7 modalidades com R$ 60,00 / R$ 50,00 e troca a instalação de cliente fibra para R$ 50,00. |
+| Site que já usava o módulo de preços | A atualização aparece no histórico como "Atualização do sistema", com a lista do que mudou. |
 
 ## Persistência e atualização automática
 
-Verificado no teste e conferido direto no banco depois da execução:
-
-- Salvar rascunho grava em `pricing_drafts` e não muda o site; a prévia (só logado, noindex) mostra o rascunho.
+- Salvar rascunho grava no banco (`pricing_drafts`) e não muda o site; a prévia (só logado, noindex) mostra o rascunho.
 - Publicar grava em `plans`/`settings`, atualiza na hora cards, página inicial, banners, páginas dos planos, WhatsApp e Schema, e cria uma linha em `pricing_history` com o nome do administrador.
-- Restaurar carrega a versão escolhida como rascunho; ao publicar, os valores voltam (no fim do teste o banco estava de novo com carro e moto em 60,00 / 50,00).
+- Restaurar carrega a versão escolhida como rascunho; ao publicar, os valores voltam (conferido direto no banco ao fim do teste).
 - Plano despublicado, sob consulta ou sem preço mostra "Consulte condições" ou some da lista, conforme a regra; nunca aparece valor inventado.
-- Condição publicada sem texto é recusada; condição despublicada some do site.
 
 ## Saída completa do teste automático
 
@@ -48,8 +57,9 @@ Verificado no teste e conferido direto no banco depois da execução:
 
 == 1b. Condições comerciais de fábrica (instalação nova) ==
   OK   Carro e moto: R$ 60,00 sem fibra e R$ 50,00 com fibra
-  OK   Instalação R$ 100,00 sem fibra e grátis com fibra
-  OK   Só carro e moto publicados; demais modalidades desativadas
+  OK   Instalação R$ 100,00 sem fibra e R$ 50,00 com fibra
+  OK   Demais modalidades no site com R$ 60,00 (R$ 50,00 com fibra)
+  OK   Página de cada modalidade publica Offer de R$ 60,00
   OK   Nenhum recurso sem confirmação técnica publicado
   OK   Nenhum preço antigo no site
   OK   Banner, barra de aviso e destaque usam os valores publicados
@@ -241,5 +251,5 @@ Verificado no teste e conferido direto no banco depois da execução:
   OK   CSS servido
   OK   Imagens com lazy loading e dimensões
 
-Resultado: 165/165 verificações passaram.
+Resultado: 166/166 verificações passaram.
 ```

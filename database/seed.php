@@ -110,7 +110,7 @@ return function () {
         ['Planos', 'plans.fiber_label', 'Rótulo do preço para cliente fibra', 'text', 'Cliente fibra OctorLink'],
         ['Planos', 'plans.button', 'Texto do botão dos planos', 'text', 'Contratar pelo WhatsApp'],
         ['Planos', 'plans.callout_title', 'Quadro abaixo dos planos: título (vazio para esconder)', 'text', 'Já é cliente da internet OctorLink?'],
-        ['Planos', 'plans.callout_text', 'Quadro abaixo dos planos: texto', 'text', 'Mensalidade menor e instalação {instalacao_fibra} para quem tem a fibra OctorLink ativa.'],
+        ['Planos', 'plans.callout_text', 'Quadro abaixo dos planos: texto', 'text', 'Condição especial para quem tem a fibra OctorLink ativa: mensalidade menor e instalação {instalacao_fibra}.'],
         ['Planos', 'plans.callout_label', 'Quadro abaixo dos planos: rótulo do preço', 'text', 'Cliente fibra, a partir de'],
         ['Planos', 'plans.callout2_title', 'Segundo quadro: título. Preencha título e valor para exibir', 'text', ''],
         ['Planos', 'plans.callout2_text', 'Segundo quadro: texto', 'text', ''],

@@ -99,6 +99,10 @@ def card(h, name):
     m = re.search(r'<article class="plan-card[^"]*" id="plano-[^"]*">(?:(?!</article>).)*?>' + re.escape(name) + r'</a></h3>.*?</article>', h, re.S)
     return m.group(0) if m else ''
 
+def ld_types(h):
+    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)
+    return [g['@type'] for g in json.loads(m.group(1))['@graph']] if m else []
+
 def id_from_location(r):
     m = re.search(r'/(\d+)$', r.headers.get('Location', '')); return int(m.group(1)) if m else None
 
@@ -122,13 +126,15 @@ check('Painel não é indexado', 'noindex' in r.headers.get('X-Robots-Tag', ''))
 print('\n== 1b. Condições comerciais de fábrica (instalação nova) ==')
 h0 = public('/').text
 check('Carro e moto: R$ 60,00 sem fibra e R$ 50,00 com fibra', 'R$ 60,00' in card(h0, 'Carro') and 'R$ 50,00/mês' in card(h0, 'Carro') and 'R$ 60,00' in card(h0, 'Moto') and 'R$ 50,00/mês' in card(h0, 'Moto'))
-check('Instalação R$ 100,00 sem fibra e grátis com fibra', 'Instalação: <strong>R$ 100,00</strong>' in card(h0, 'Carro') and 'instalação <strong>grátis</strong>' in card(h0, 'Carro'))
-check('Só carro e moto publicados; demais modalidades desativadas', all(n not in h0 for n in ['Linha Pesada', 'Bicicleta Elétrica', 'Moto Elétrica', 'Monitoramento de Pessoas', 'Monitoramento Infantil', 'Monitoramento de Pets', 'Monitoramento de Objetos']) and public('/planos/rastreador-linha-pesada/').status_code == 404)
+check('Instalação R$ 100,00 sem fibra e R$ 50,00 com fibra', 'Instalação: <strong>R$ 100,00</strong>' in card(h0, 'Carro') and 'instalação <strong>R$ 50,00</strong>' in card(h0, 'Carro') and 'grátis' not in card(h0, 'Carro'))
+others = ['Linha Pesada', 'Bicicleta Elétrica', 'Moto Elétrica', 'Monitoramento de Pessoas', 'Monitoramento Infantil', 'Monitoramento de Pets', 'Monitoramento de Objetos']
+check('Demais modalidades no site com R$ 60,00 (R$ 50,00 com fibra)', all('R$ 60,00' in card(h0, n) and 'R$ 50,00/mês' in card(h0, n) for n in others), [n for n in others if 'R$ 60,00' not in card(h0, n)])
+check('Página de cada modalidade publica Offer de R$ 60,00', public('/planos/monitoramento-de-pets/').status_code == 200 and '"price":"60.00"' in public('/planos/monitoramento-de-pets/').text)
 site_txt = ' '.join(public(u).text for u in ['/', '/rastreador-para-carro/', '/rastreador-para-moto/', '/rastreamento-de-frotas/', '/rastreador-veicular-em-eunapolis/', '/planos/rastreador-para-carro/', '/planos/rastreador-para-moto/'])
 bad = re.findall(r'Bloqueio remoto|Cercas? eletr|Telemetria|câmeras|Controle de combustível', site_txt)
 check('Nenhum recurso sem confirmação técnica publicado', not bad, bad[:3])
 check('Nenhum preço antigo no site', not re.search(r'R\$ (39|49|59|24|29|14|19),90', site_txt))
-check('Banner, barra de aviso e destaque usam os valores publicados', 'a partir de R$ 50,00/mês, com instalação grátis' in h0 and 'callout-big">R$ 0,00' in h0)
+check('Banner, barra de aviso e destaque usam os valores publicados', 'a partir de R$ 50,00/mês, com instalação de R$ 50,00' in h0 and 'callout-big">R$ 50,00' in h0 and 'gratuita' not in h0)
 loc0 = public('/whatsapp?origem=plano&plano=2').headers.get('Location', '')
 check('Mensagem padrão do WhatsApp do plano não traz preço fixo', 'plano%20Carro' in loc0 and not re.search(r'(39|49|59)%2C90', loc0), loc0)
 
@@ -335,10 +341,6 @@ check('Página inexistente retorna 404 com noindex', public('/nao-existe/').stat
 # Segunda etapa
 # ======================================================================
 s = new_session(); login(s)
-
-def ld_types(h):
-    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)
-    return [g['@type'] for g in json.loads(m.group(1))['@graph']] if m else []
 
 print('\n== 13. Página de cada plano ==')
 t = token(s, '/admin/planos/novo')
@@ -561,7 +563,7 @@ tx = s.get(BASE + '/admin/textos').text
 bid = re.search(r'name="(b\d+)"[^>]*>[^<]*\{instalacao_fibra_valor\}', tx) or re.search(r'name="(b\d+)" value="\{instalacao_fibra_valor\}"', tx)
 if bid:
     r = s.post(BASE + '/admin/textos', data={'_csrf': csrf_of(tx), bid.group(1): 'R$ 0'}, allow_redirects=True)
-check('Textos do site recusam preço digitado à mão', bid and 'não digite preços' in r.text and 'R$ 0,00' in public('/').text)
+check('Textos do site recusam preço digitado à mão', bid and 'não digite preços' in r.text and 'callout-big">R$ 50,00' in public('/').text)
 t2 = token(s, '/admin/banners/1')
 r = s.post(BASE + '/admin/perguntas/salvar', data={'_csrf': t2, 'id': '', 'question': 'Quanto custa?', 'answer': 'Custa R$ 10,00 por mês.', 'page_id': '', 'active': '1', 'sort_order': '99'}, allow_redirects=False)
 check('Perguntas frequentes recusam preço digitado à mão', r.status_code == 200 and 'Não digite preços aqui' in r.text)
