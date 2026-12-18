@@ -1,0 +1,16 @@
+# OctorLink Tracker - raiz do projeto
+# Use este arquivo quando NÃO for possível apontar o domínio direto para a pasta /public.
+# Ele envia todas as requisições para /public e bloqueia o acesso às demais pastas.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(app|config|database|storage|docs|bin|tests|vendor)(/|$) - [F,L]
+  RewriteRule ^\.(?!well-known) - [F,L]
+  RewriteCond %{REQUEST_URI} !^/public/
+  RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<FilesMatch "\.(?i:md|sql|lock|log|sample\.php|env|json)$">
+  Require all denied
+</FilesMatch>
