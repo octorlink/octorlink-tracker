@@ -330,14 +330,46 @@ function logo_url($absolute = false, $variant = 'color')
     return $u;
 }
 
-/** Substitui {preco_fibra} e {menor_preco} pelos valores atuais dos planos. */
-function fill($text)
+/**
+ * Substitui {preco_fibra}, {menor_preco}, {instalacao_fibra}... pelos valores
+ * cadastrados em Preços e Condições Comerciais.
+ * Se um preço usado no texto não estiver cadastrado/publicado:
+ *  - $hideIfMissing = true (frases curtas): o texto inteiro é ocultado;
+ *  - $hideIfMissing = false (títulos, artigos, páginas): o valor vira o texto
+ *    de "sem preço" (ex.: Consulte condições).
+ * $html = true escapa os valores (para conteúdo em HTML).
+ */
+function fill($text, $hideIfMissing = true, $html = false)
 {
     $text = (string) $text;
     if (strpos($text, '{') === false) {
         return $text;
     }
-    return strtr($text, App\Models\Plan::priceTokens());
+    $tokens = App\Models\Pricing::tokens();
+    foreach (App\Models\Pricing::priceTokenNames() as $tk) {
+        if (strpos($text, $tk) !== false && $tokens[$tk] === '') {
+            if ($hideIfMissing) {
+                return '';
+            }
+            $tokens[$tk] = mb_strtolower(App\Models\Pricing::missingText());
+        }
+    }
+    if ($html) {
+        $tokens = array_map('e', $tokens);
+    }
+    $out = strtr($text, $tokens);
+    // Opcional vazio (ex.: {comodato_curto} despublicado): limpa separadores que sobraram
+    $out = preg_replace(['/\s*·\s*·\s*/u', '/^\s*·\s*|\s*·\s*$/u'], [' · ', ''], $out);
+    return $out;
+}
+
+/**
+ * Preço digitado à mão (ex.: "R$ 49,90") em texto do site. Preços só podem vir de
+ * Preços e Condições Comerciais, pelos valores automáticos ({preco_fibra}...).
+ */
+function has_typed_price($text)
+{
+    return (bool) preg_match('/R\$\s*\d/u', strip_tags((string) $text));
 }
 
 /** Texto com parágrafos a partir de quebras de linha (já escapado). */
@@ -364,10 +396,10 @@ function audit_label(array $a)
 {
     $actions = ['create' => 'criou', 'update' => 'alterou', 'delete' => 'excluiu', 'activate' => 'ativou', 'deactivate' => 'desativou',
         'duplicate' => 'duplicou', 'reorder' => 'reordenou', 'upload' => 'enviou', 'replace' => 'substituiu', 'login' => 'entrou no painel',
-        'logout' => 'saiu do painel', 'password' => 'alterou a senha'];
+        'logout' => 'saiu do painel', 'password' => 'alterou a senha', 'publish' => 'publicou', 'restore' => 'restaurou', 'draft' => 'salvou rascunho de', 'discard' => 'descartou rascunho de'];
     $entities = ['plans' => 'plano', 'banners' => 'banner', 'pages' => 'página', 'faqs' => 'pergunta', 'testimonials' => 'depoimento',
         'features' => 'benefício', 'redirects' => 'redirecionamento', 'users' => 'usuário', 'media' => 'imagem', 'settings' => 'configurações',
-        'content_blocks' => 'textos'];
+        'content_blocks' => 'textos', 'pricing' => 'preços e condições comerciais'];
     $act = $actions[$a['action']] ?? $a['action'];
     if (in_array($a['action'], ['login', 'logout', 'password'], true)) {
         return $act;
@@ -382,7 +414,7 @@ function audit_label(array $a)
  */
 function hl($text, $auto = false)
 {
-    $text = e(fill((string) $text));
+    $text = e(fill((string) $text, false));
     if (strpos($text, '*') !== false) {
         return preg_replace('~\*([^*]+)\*~u', '<span class="hl">$1</span>', $text);
     }
@@ -395,7 +427,7 @@ function hl($text, $auto = false)
 /** Texto sem os asteriscos de destaque (para atributos e SEO). */
 function plain($text)
 {
-    return str_replace('*', '', fill((string) $text));
+    return str_replace('*', '', fill((string) $text, false));
 }
 
 /**

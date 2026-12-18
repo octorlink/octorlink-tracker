@@ -45,12 +45,55 @@ def png_bytes(w=40, h=30, rgb=(94, 42, 133)):
 
 def plan_form(t, **kw):
     d = {'_csrf': t, 'id': '', 'name': 'Plano Teste', 'description': 'Descrição de teste', 'vehicle_type': 'todos',
-         'image_id': '', 'price_monthly': '60,00', 'price_promo': '', 'promo_label': '', 'promo_until': '',
-         'install_fee': '100,00', 'price_fiber_client': '50,00', 'install_fee_fiber': '0', 'fiber_conditions': '',
-         'benefits[]': ['Benefício A', 'Benefício B'], 'comodato_text': 'Equipamento em comodato, conforme contrato.',
+         'image_id': '',
+         'benefits[]': ['Benefício A', 'Benefício B'],
          'badge': '', 'status': 'published', 'sort_order': '0', 'whatsapp_message': '',
          'category': 'veiculos', 'icon': '', 'slug': '', 'button_text': '', 'contract_link': '', 'seo_title': '', 'meta_description': '', 'create_redirect': '1'}
     d.update(kw); return d
+
+from html.parser import HTMLParser
+
+class FormFields(HTMLParser):
+    """Coleta os campos do formulário como o navegador enviaria."""
+    def __init__(self):
+        super().__init__(); self.data = {}; self._sel = None; self._ta = None; self._first = {}
+    def handle_starttag(self, tag, a):
+        a = dict(a); n = a.get('name')
+        if tag == 'input' and n:
+            if a.get('type') == 'checkbox':
+                if 'checked' in a: self.data[n] = a.get('value', '1')
+            elif a.get('type') not in ('submit', 'button', 'file'):
+                self.data[n] = a.get('value', '')
+        elif tag == 'select' and n:
+            self._sel = n; self._first[n] = None
+        elif tag == 'option' and self._sel:
+            if self._first[self._sel] is None: self._first[self._sel] = a.get('value', '')
+            if 'selected' in a: self.data[self._sel] = a.get('value', '')
+        elif tag == 'textarea' and n:
+            self._ta = n; self.data[n] = ''
+    def handle_endtag(self, tag):
+        if tag == 'select' and self._sel:
+            self.data.setdefault(self._sel, self._first[self._sel] or ''); self._sel = None
+        if tag == 'textarea': self._ta = None
+    def handle_data(self, d):
+        if self._ta: self.data[self._ta] += d
+
+def pricing_form(s):
+    f = FormFields(); f.feed(s.get(BASE + '/admin/precos').text); return dict(f.data)
+
+def set_prices(s, pid, acao='publicar', cc=None, **fields):
+    """Altera valores em Preços e Condições Comerciais e publica (ou salva rascunho)."""
+    d = pricing_form(s)
+    for k, v in fields.items():
+        key = f'plan[{pid}][{k}]'
+        if v is None or v is False: d.pop(key, None)
+        else: d[key] = '1' if v is True else v
+    for k, v in (cc or {}).items():
+        key = f'cc[{k}]'
+        if v is None or v is False: d.pop(key, None)
+        else: d[key] = '1' if v is True else v
+    d['acao'] = acao
+    return s.post(BASE + '/admin/precos', data=d, allow_redirects=False)
 
 def id_from_location(r):
     m = re.search(r'/(\d+)$', r.headers.get('Location', '')); return int(m.group(1)) if m else None
@@ -74,26 +117,31 @@ check('Painel não é indexado', 'noindex' in r.headers.get('X-Robots-Tag', ''))
 
 print('\n== 2. Cadastro de planos ==')
 t = token(s, '/admin/planos/novo')
-r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, name='Plano Moto Teste', vehicle_type='moto', price_monthly='41,30', price_fiber_client='35,00', badge='Mais contratado'), allow_redirects=False)
+r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, name='Plano Moto Teste', vehicle_type='moto', badge='Mais contratado'), allow_redirects=False)
 pid = id_from_location(r)
 check('Plano criado', r.status_code == 302 and pid, r.status_code)
+check('Plano novo, ainda sem preço, mostra "Consulte condições" (nunca um valor inventado)', 'Consulte condições' in public('/rastreador-para-moto/').text)
+set_prices(s, pid, price_monthly='41,30', price_fiber_client='35,00', install_fee='100,00', install_fee_fiber='0', comodato_text='Equipamento em comodato, conforme contrato.')
 home = public('/').text
 check('Plano novo aparece no site (página inicial)', 'Plano Moto Teste' in home and '41,30' in home and 'Mais contratado' in home)
 check('Plano de moto aparece em /rastreador-para-moto/', 'Plano Moto Teste' in public('/rastreador-para-moto/').text)
 check('Plano de moto NÃO aparece em /rastreador-para-carro/', 'Plano Moto Teste' not in public('/rastreador-para-carro/').text)
 check('Benefícios do plano aparecem', 'Benefício A' in home and 'Benefício B' in home)
-r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, name='', price_monthly='abc'), allow_redirects=False)
-check('Validação: nome vazio e preço inválido são recusados', r.status_code == 200 and 'obrigatório' in r.text and 'valor inválido' in r.text)
+r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, name=''), allow_redirects=False)
+check('Validação: nome vazio é recusado', r.status_code == 200 and 'obrigatório' in r.text)
+r = set_prices(s, pid, price_monthly='abc')
+check('Validação: preço inválido é recusado em Preços e Condições', r.status_code == 422 and 'valor inválido' in r.text and '41,30' in public('/').text)
 
 print('\n== 3. Edição de preços ==')
 t = token(s, f'/admin/planos/{pid}')
-r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, id=str(pid), name='Plano Moto Teste', vehicle_type='moto', price_monthly='47,30', price_fiber_client='36,70', badge='Melhor custo-benefício'), allow_redirects=False)
+r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, id=str(pid), name='Plano Moto Teste', vehicle_type='moto', badge='Melhor custo-benefício'), allow_redirects=False)
+set_prices(s, pid, price_monthly='47,30', price_fiber_client='36,70')
 home = public('/').text
 check('Novo preço aparece no site', '47,30' in home and '36,70' in home and '41,30' not in home)
 check('Nova etiqueta aparece no site', 'Melhor custo-benefício' in html.unescape(home))
-r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, id=str(pid), name='Plano Moto Teste', vehicle_type='moto', price_monthly='47,30', price_promo='27,10', promo_label='Oferta', promo_until='2000-01-01'), allow_redirects=False)
+set_prices(s, pid, price_promo='27,10', promo_label='Oferta', promo_until='2000-01-01')
 check('Promoção vencida não aparece', '27,10' not in public('/').text)
-r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, id=str(pid), name='Plano Moto Teste', vehicle_type='moto', price_monthly='47,30', price_promo='27,10', promo_label='Oferta', promo_until='2099-12-31'), allow_redirects=False)
+set_prices(s, pid, promo_until='2099-12-31')
 home = public('/').text
 check('Promoção válida aparece com preço antigo riscado', '27,10' in home and '<s>R$ 47,30</s>' in home)
 check('Schema.org Offer usa o preço promocional', '"price":"27.10"' in home)
@@ -277,8 +325,9 @@ def ld_types(h):
 
 print('\n== 13. Página de cada plano ==')
 t = token(s, '/admin/planos/novo')
-r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, name='Plano Página Teste', vehicle_type='carro', price_monthly='55,00', button_text='Assinar agora', contract_link='https://octorlink.com/assinar', seo_title='Plano Página Teste | SEO', meta_description='Descrição do plano de teste.'), allow_redirects=False)
+r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, name='Plano Página Teste', vehicle_type='carro', button_text='Assinar agora', contract_link='https://octorlink.com/assinar', seo_title='Plano Página Teste | SEO', meta_description='Descrição do plano de teste.'), allow_redirects=False)
 pp = id_from_location(r)
+set_prices(s, pp, price_monthly='55,00', install_fee='100,00')
 r = public('/planos/plano-pagina-teste/'); h = r.text
 check('Plano ganha página própria em /planos/slug/', r.status_code == 200 and pp)
 check('Página do plano: SEO Title e meta description do cadastro', '<title>Plano Página Teste | SEO</title>' in h and 'content="Descrição do plano de teste."' in h)
@@ -288,11 +337,12 @@ home = public('/').text
 check('Card do plano na home leva para a página do plano', 'href="/planos/plano-pagina-teste/">Plano Página Teste</a>' in home)
 check('Página do plano entra no sitemap', '/planos/plano-pagina-teste/' in public('/sitemap.xml').text)
 t = token(s, f'/admin/planos/{pp}')
-s.post(BASE + '/admin/planos/salvar', data=plan_form(t, id=str(pp), name='Plano Página Teste', slug='plano-pagina-nova', vehicle_type='carro', price_monthly='', price_fiber_client='', install_fee=''), allow_redirects=False)
+s.post(BASE + '/admin/planos/salvar', data=plan_form(t, id=str(pp), name='Plano Página Teste', slug='plano-pagina-nova', vehicle_type='carro'), allow_redirects=False)
+set_prices(s, pp, price_monthly='', price_fiber_client='', install_fee='')
 r = public('/planos/plano-pagina-teste/')
 check('Mudar a URL do plano cria 301', r.status_code == 301 and r.headers['Location'].endswith('/planos/plano-pagina-nova/'), (r.status_code, r.headers.get('Location')))
 h = public('/planos/plano-pagina-nova/').text
-check('Plano sem preço mostra "Sob consulta" e não publica Product sem oferta', 'Sob consulta' in h and 'Product' not in ld_types(h))
+check('Plano sem preço mostra "Consulte condições" e não publica Product sem oferta', 'Consulte condições' in h and 'Product' not in ld_types(h))
 check('Sem link próprio, o botão do plano abre o WhatsApp', f'/whatsapp?origem=plano&amp;plano={pp}' in h)
 s.post(BASE + f'/admin/planos/{pp}/status', data={'_csrf': t}, allow_redirects=False)
 check('Plano desativado: página do plano retorna 404', public('/planos/plano-pagina-nova/').status_code == 404)
@@ -410,7 +460,100 @@ check('Restauração com senha correta volta ao estado do backup', 'Backup resta
 check('Backup de segurança automático salvo antes de restaurar', 'antes-da-restauracao' in s.get(BASE + '/admin/backup').text)
 check('Backup exige login', requests.post(BASE + '/admin/backup/baixar', headers=UA, allow_redirects=False).status_code == 302)
 
-print('\n== 18. Desempenho e cabeçalhos ==')
+print('\n== 18. Preços e Condições Comerciais ==')
+def card(h, name):
+    m = re.search(r'<article class="plan-card[^"]*" id="plano-[^"]*">(?:(?!</article>).)*?>' + re.escape(name) + r'</a></h3>.*?</article>', h, re.S)
+    return m.group(0) if m else ''
+ed = s.get(BASE + '/admin/precos').text
+check('Seção "Preços e Condições Comerciais" no menu do painel', 'href="/admin/precos"' in ed and 'Preços e Condições Comerciais' in ed)
+m = re.search(r'id="plano-(\d+)"[^>]*data-plan-pricing="rastreador-para-carro"', ed)
+car = int(m.group(1)) if m else 0
+check('Editor lista os planos com seus valores', car > 0 and 'Condições comerciais gerais' in ed)
+check('Formulário de Planos não tem mais campos de preço (fonte única)', 'name="price_monthly"' not in s.get(BASE + f'/admin/planos/{car}').text)
+before = public('/').text
+r = set_prices(s, car, acao='salvar', price_monthly='54,90')
+check('Salvar rascunho não muda o site', r.status_code == 302 and 'R$ 54,90' not in public('/').text and 'R$ 49,90' in public('/').text)
+check('Painel avisa que há rascunho não publicado', 'Rascunho não publicado' in s.get(BASE + '/admin/precos').text)
+pv = s.get(BASE + '/admin/precos/previa')
+check('Prévia mostra o rascunho (logado, noindex)', pv.status_code == 200 and 'R$ 54,90' in pv.text and 'noindex' in pv.text and 'Prévia de preços' in pv.text)
+check('Prévia exige login', public('/admin/precos/previa').status_code == 302)
+pvp = s.get(BASE + '/admin/precos/previa?pagina=planos/rastreador-para-carro')
+check('Prévia da página do plano', 'R$ 54,90' in pvp.text and '"price":"54.90"' in pvp.text)
+r = set_prices(s, car, acao='publicar', price_monthly='54,90')
+home = public('/').text
+check('Publicar atualiza o card do plano no site', 'R$ 54,90' in card(home, 'Carro') and 'R$ 49,90' not in card(home, 'Carro'))
+check('Publicar atualiza os dados estruturados (Offer)', '"price":"54.90"' in public('/planos/rastreador-para-carro/').text)
+wt = token(s, '/admin/whatsapp')
+s.post(BASE + '/admin/whatsapp', data=dict(base_wa, whatsapp_msg_plan='Quero o plano {plano} de {preco}', _csrf=wt), allow_redirects=False)
+loc = public('/whatsapp?origem=plano&plano=%d' % car).headers.get('Location', '')
+check('Mensagem do WhatsApp do plano usa o preço publicado', 'R%24%2054%2C90' in loc or 'R%24+54%2C90' in loc, loc)
+hist = s.get(BASE + '/admin/precos/historico').text
+check('Histórico registra quem publicou e o que mudou', 'Admin Teste' in hist and 'R$ 49,90 → R$ 54,90' in html.unescape(hist))
+check('Histórico guarda a versão inicial', 'Versão inicial' in hist)
+ids = [int(x) for x in re.findall(r'/admin/precos/historico/(\d+)/restaurar', hist)]
+r = s.post(BASE + f'/admin/precos/historico/{min(ids)}/restaurar', data={'_csrf': csrf_of(hist)}, allow_redirects=True)
+check('Restaurar carrega a versão anterior como rascunho (site ainda não muda)', 'carregados como rascunho' in r.text and 'R$ 54,90' in public('/').text)
+set_prices(s, car, acao='publicar')
+check('Publicar a versão restaurada volta o valor anterior', 'R$ 49,90' in card(public('/').text, 'Carro') and 'R$ 54,90' not in public('/').text)
+
+# Fiber discount, installation and tokens
+set_prices(s, car, install_fee_fiber='30,00')
+set_prices(s, car + 0, install_fee_fiber='0')
+r = set_prices(s, car, pricing_published=False)
+home = public('/').text
+check('Despublicar condições do plano: card mostra "Consulte condições"', 'R$' not in card(home, 'Carro') and 'Consulte condições' in card(home, 'Carro'))
+check('Despublicado: página do plano sem Offer', 'Product' not in ld_types(public('/planos/rastreador-para-carro/').text))
+set_prices(s, car, cc={'cc_missing_mode': 'ocultar'})
+check('Regra "ocultar": plano sem preço some das listas', '>Carro</a></h3>' not in public('/').text)
+set_prices(s, car, pricing_published=True, cc={'cc_missing_mode': 'consulte'})
+check('Republicar volta o plano com o preço', '>Carro</a></h3>' in public('/').text and 'R$ 49,90' in public('/').text)
+set_prices(s, car, price_on_request=True)
+check('"Sob consulta" mostra o texto configurado', 'Consulte condições' in public('/rastreador-para-carro/').text and 'R$ 49,90' not in public('/rastreador-para-carro/').text)
+set_prices(s, car, price_on_request=False, install_fee_promo='50,00', install_promo_label='Instalação promocional', special_discount_text='Desconto de teste para empresas')
+h = public('/rastreador-para-carro/').text
+check('Instalação promocional e desconto especial aparecem no card', 'Instalação promocional' in h and 'R$ 50,00' in h and 'Desconto de teste para empresas' in h)
+set_prices(s, car, install_fee_promo='', install_promo_label='', special_discount_text='', install_free=True)
+check('Instalação gratuita para todos', 'Instalação: <strong>grátis</strong>' in public('/rastreador-para-carro/').text)
+set_prices(s, car, install_free=False)
+
+# Condições gerais
+r = set_prices(s, car, cc={'cc_fidelidade': '', 'cc_fidelidade_on': True})
+check('Condição publicada sem texto é recusada', r.status_code == 422 and 'preencha o texto' in r.text)
+set_prices(s, car, cc={'cc_fidelidade': 'Texto de fidelidade aprovado no teste.', 'cc_fidelidade_on': True})
+home = public('/').text
+check('Condição publicada aparece no quadro de condições', 'Fidelidade contratual:' in home and 'Texto de fidelidade aprovado no teste.' in home)
+check('Condição aparece na página do plano', 'Texto de fidelidade aprovado no teste.' in public('/planos/rastreador-para-carro/').text)
+set_prices(s, car, cc={'cc_fidelidade_on': False})
+check('Condição despublicada some do site', 'Texto de fidelidade aprovado no teste.' not in public('/').text)
+set_prices(s, car, cc={'cc_comodato_on': False})
+home = public('/').text
+check('Comodato despublicado some do selo do topo sem deixar separador sobrando', 'Equipamento em comodato ·' not in home and '·  ·' not in home and 'Instalação pela equipe OctorLink · Atendimento local' in home)
+set_prices(s, car, cc={'cc_comodato_on': True})
+
+# Sem preço publicado em nenhum plano de carro/moto: frases com preço somem
+d = pricing_form(s)
+for k in list(d):
+    if k.endswith('[pricing_published]'): d.pop(k)
+d['acao'] = 'publicar'; s.post(BASE + '/admin/precos', data=d, allow_redirects=False)
+home = public('/').text
+check('Sem preços publicados, nenhuma frase mostra valor inventado', 'R$ ' not in re.sub(r'<script.*?</script>', '', home, flags=re.S) and 'a partir de /mês' not in home)
+hist = s.get(BASE + '/admin/precos/historico').text
+ids = [int(x) for x in re.findall(r'/admin/precos/historico/(\d+)/restaurar', hist)]
+s.post(BASE + f'/admin/precos/historico/{min(ids)}/restaurar', data={'_csrf': csrf_of(hist)})
+set_prices(s, car, acao='publicar')
+check('Restaurar a versão inicial devolve todos os preços', 'R$ 49,90' in public('/').text and 'R$ 29,90' in public('/').text)
+tx = s.get(BASE + '/admin/textos').text
+bid = re.search(r'name="(b\d+)"[^>]*>[^<]*\{instalacao_fibra_valor\}', tx) or re.search(r'name="(b\d+)" value="\{instalacao_fibra_valor\}"', tx)
+if bid:
+    r = s.post(BASE + '/admin/textos', data={'_csrf': csrf_of(tx), bid.group(1): 'R$ 0'}, allow_redirects=True)
+check('Textos do site recusam preço digitado à mão', bid and 'não digite preços' in r.text and 'R$ 0,00' in public('/').text)
+t2 = token(s, '/admin/banners/1')
+r = s.post(BASE + '/admin/perguntas/salvar', data={'_csrf': t2, 'id': '', 'question': 'Quanto custa?', 'answer': 'Custa R$ 10,00 por mês.', 'page_id': '', 'active': '1', 'sort_order': '99'}, allow_redirects=False)
+check('Perguntas frequentes recusam preço digitado à mão', r.status_code == 200 and 'Não digite preços aqui' in r.text)
+r = s.post(BASE + '/admin/precos', data={'_csrf': 'falso', 'acao': 'publicar'}, allow_redirects=False)
+check('Publicar exige token CSRF', r.status_code == 403)
+
+print('\n== 19. Desempenho e cabeçalhos ==')
 r = public('/assets/css/site.css')
 check('CSS servido', r.status_code == 200)
 check('Imagens com lazy loading e dimensões', 'loading="lazy"' in public('/').text)

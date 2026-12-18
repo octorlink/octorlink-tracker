@@ -5,7 +5,7 @@ use App\Core\DB;
 
 /**
  * Regras de negócio dos planos. O site nunca tem preços no código:
- * tudo vem da tabela plans.
+ * tudo vem da tabela plans, editada em Preços e Condições Comerciais.
  */
 class Plan
 {
@@ -40,7 +40,8 @@ class Plan
             $params = [$filter, 'todos'];
         }
         $sql .= ' ORDER BY sort_order ASC, id ASC';
-        return self::attachBenefits(DB::all($sql, $params));
+        // Planos sem preço com a regra "ocultar" não aparecem nas listas
+        return array_values(array_filter(self::attachBenefits(DB::all($sql, $params)), function ($p) { return !$p['offer_hidden']; }));
     }
 
     public static function find($id)
@@ -66,9 +67,10 @@ class Plan
         }
         foreach ($plans as &$p) {
             $p['benefits'] = $map[$p['id']] ?? [];
-            $p['promo_active'] = self::promoActive($p);
-            $p['price_current'] = $p['promo_active'] ? (float) $p['price_promo'] : (($p['price_monthly'] === null || $p['price_monthly'] === '') ? null : (float) $p['price_monthly']);
+            // Preços e condições efetivos (publicação, promoções, sob consulta, rascunho em prévia)
+            $p = Pricing::apply($p);
         }
+        unset($p);
         return $plans;
     }
 
@@ -84,46 +86,10 @@ class Plan
         return true;
     }
 
-    /** Valores usados em textos dinâmicos ({preco_fibra}, {menor_preco}). */
+    /** Valores usados em textos dinâmicos ({preco_fibra}, {menor_preco}...). */
     public static function priceTokens()
     {
-        static $tokens = null;
-        if ($tokens === null) {
-            // Valores de referência: planos de carro e moto (o produto principal).
-            // Sem eles publicados, usa todos os planos.
-            $all = self::published('todos');
-            $plans = array_values(array_filter($all, function ($p) { return in_array($p['vehicle_type'], ['carro', 'moto', 'todos'], true); }));
-            if (!$plans) {
-                $plans = $all;
-            }
-            $regular = [];
-            $fiber = [];
-            $inst = [];
-            $instFiber = [];
-            foreach ($plans as $p) {
-                if ($p['price_current'] !== null) {
-                    $regular[] = $p['price_current'];
-                }
-                if ($p['install_fee'] !== null && $p['install_fee'] !== '') {
-                    $inst[] = (float) $p['install_fee'];
-                }
-                if ($p['install_fee_fiber'] !== null && $p['install_fee_fiber'] !== '') {
-                    $instFiber[] = (float) $p['install_fee_fiber'];
-                }
-                if ($p['price_fiber_client'] !== null && $p['price_fiber_client'] !== '') {
-                    $fiber[] = (float) $p['price_fiber_client'];
-                }
-            }
-            $min = $regular ? min($regular) : null;
-            $minFiber = $fiber ? min($fiber) : $min;
-            $tokens = [
-                '{menor_preco}' => $min !== null ? money($min) : '',
-                '{preco_fibra}' => $minFiber !== null ? money($minFiber) : '',
-                '{instalacao}' => $inst ? money(min($inst)) : '',
-                '{instalacao_fibra}' => $instFiber ? (min($instFiber) == 0 ? 'grátis' : money(min($instFiber))) : '',
-            ];
-        }
-        return $tokens;
+        return Pricing::tokens();
     }
 
     /** Endereço da página do plano. */

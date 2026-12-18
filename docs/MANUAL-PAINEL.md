@@ -6,7 +6,7 @@ Tudo o que você salvar no painel aparece no site **na hora**, sem precisar edit
 
 ## Menu
 
-Menu principal: **Dashboard, Planos, Banners, Páginas, SEO, WhatsApp e links, Imagens, Perguntas
+Menu principal: **Dashboard, Planos, Preços e Condições Comerciais, Banners, Páginas, SEO, WhatsApp e links, Imagens, Perguntas
 frequentes, Blog e Configurações**. Em **Mais opções** ficam Contatos recebidos, Cliques no
 WhatsApp, Empresa e contato, Textos do site, Benefícios, Depoimentos, SEO geral,
 Redirecionamentos 301 e, para administradores, Usuários, Backup e atualização e Histórico.
@@ -28,17 +28,18 @@ site, com uma faixa amarela de aviso, só para quem está logado e sem indexaç�
 ## Planos
 
 Cada plano publicado ganha uma **página própria** em `/planos/slug-do-plano/` (com SEO Title, Meta
-Description, Schema Product/Offer quando há preço e link no nome do card). Campos novos: categoria,
-ícone do card, URL (slug), texto do botão, **link de contratação** (vazio = WhatsApp com a mensagem
-do plano) e SEO da página do plano. Preço mensal vazio = **"Sob consulta"** no site. Ao mudar a URL
-do plano, o 301 do endereço antigo é criado automaticamente.
+Description, Schema Product/Offer quando há preço e link no nome do card). Aqui você edita nome,
+descrição, categoria, ícone, imagem, benefícios, etiqueta, destaque, URL (slug), texto e **link de
+contratação** (vazio = WhatsApp com a mensagem do plano) e SEO. Ao mudar a URL do plano, o 301 do
+endereço antigo é criado automaticamente.
 
-Lista com imagem, nome, tipo de veículo, mensalidade, preço para cliente fibra, etiqueta e status.
+**Valores e condições não ficam mais aqui**: ficam em **Preços e Condições Comerciais** (abaixo).
+Plano novo começa sem preço, e o site mostra "Consulte condições" até você publicar os valores.
 
 | Ação | Como fazer |
 |---|---|
 | Adicionar | **Adicionar plano** |
-| Editar nome, descrição, preços, benefícios, imagem | Clique no nome do plano |
+| Editar nome, descrição, benefícios, imagem | Clique no nome do plano |
 | Ativar / desativar | Botão **Ativar/Desativar** na lista (desativar esconde do site sem apagar) |
 | Excluir | Ícone de lixeira (pede confirmação) |
 | Ordenar | Arraste as linhas pela alça ⋮⋮. A ordem é salva na hora |
@@ -46,26 +47,59 @@ Lista com imagem, nome, tipo de veículo, mensalidade, preço para cliente fibra
 | Destaque | Campo **Plano em destaque** (borda e sombra no card) |
 | Etiqueta | Clique em "Mais contratado", "Melhor custo-benefício" ou digite outra |
 
-Campos de preço:
-
-- **Preço mensal**: valor para quem não tem internet OctorLink.
-- **Preço promocional** + **Promoção válida até**: mostra o preço antigo riscado. Na data final,
-  o site volta ao preço normal sozinho. Deixe a data vazia para promoção sem prazo.
-- **Valor de instalação**: instalação avulsa. Use `0` para "grátis"; vazio mostra "consulte".
-- **Condições para clientes de fibra OctorLink**: mensalidade e instalação especiais e uma observação.
 - **Tipo de veículo**: "Carro e moto" aparece em todas as páginas; "Moto" aparece só na página de
   motos e na página inicial, e assim por diante.
-- **Mensagem do WhatsApp deste plano**: use `{plano}` e `{preco}`.
+- **Mensagem do WhatsApp deste plano**: use `{plano}`, `{preco}`, `{preco_fibra}` e `{instalacao}`.
+  Os valores vêm do que estiver publicado em Preços e Condições Comerciais.
 
 Status: **Publicado** (aparece no site), **Rascunho** (preparando) e **Inativo** (pausado).
 
-O site já vem com 9 categorias publicadas: Moto, Carro (em destaque), Linha Pesada, Bicicleta
-Elétrica, Moto Elétrica, Monitoramento de Pessoas, Infantil, Pets e Objetos. Só Carro e Moto têm
-preço definido; as demais aparecem como "Sob consulta" até você preencher o preço mensal. Para
-esconder uma categoria, mude o status para **Inativo**.
+## Preços e Condições Comerciais
 
-O quadro "plano com bloqueio" abaixo dos planos fica escondido até você preencher título e preço
-em **Textos > Planos > Segundo quadro**.
+É a **única fonte** de valores e condições do site. Cards dos planos, página inicial, banners,
+barra de aviso, páginas internas, artigos, mensagens do WhatsApp e dados estruturados (Offer)
+leem daqui. Nenhum preço fica no código.
+
+**Como funciona:**
+
+1. Altere os valores. **Salvar rascunho** guarda sem mudar o site (o painel mostra a lista do que
+   vai mudar).
+2. Escolha a página em **Página da prévia** e clique em **Salvar e ver prévia**: abre o site com
+   os valores do rascunho, só para quem está logado.
+3. **Publicar no site** (só administradores): o site é atualizado na hora e a versão vai para o
+   **Histórico**, com data, nome de quem publicou e o que mudou.
+4. **Descartar rascunho** volta o editor aos valores publicados.
+5. Em **Histórico e restauração**, **Restaurar** carrega qualquer versão anterior como rascunho;
+   confira e publique. A primeira linha do histórico é a versão que já estava no site quando o
+   módulo foi instalado.
+
+**Por plano:**
+
+- **Publicação**: *Publicar preços e condições deste plano* (desligado = o site não mostra valores
+  do plano), *Valor sob consulta* e a regra para quando o plano estiver sem preço.
+- **Mensalidade**: cliente sem fibra, cliente com fibra OctorLink, mensalidade promocional (com
+  texto e data final: depois da data o site volta ao preço normal sozinho), desconto especial,
+  observação para cliente fibra e condições especiais de contratação.
+- **Instalação**: cliente sem fibra, cliente com fibra (`0` = grátis), *Instalação gratuita para
+  todos*, instalação promocional (com texto e data final), taxas adicionais, condições de isenção
+  e o texto de comodato do plano.
+
+**Regras gerais:** quando um plano não tem preço (vazio, despublicado ou sob consulta), o site
+**nunca inventa um valor**: mostra o texto configurado (padrão "Consulte condições") ou oculta o
+plano das listas, conforme a regra escolhida (geral ou do próprio plano). Frases curtas que usam
+um preço sem valor publicado (barra de aviso, banner, destaque) ficam ocultas.
+
+**Condições comerciais gerais:** comodato, descontos para clientes de fibra, elegibilidade,
+fidelidade, prazo de contrato, multas e cancelamento, pagamento, condições especiais, taxas
+adicionais, isenção da instalação e observações. Cada uma tem um texto e a chave **Publicar no
+site**. Só publique condições reais, aprovadas pela administração. As publicadas aparecem no quadro
+"Condições comerciais" abaixo dos planos e nas páginas dos planos. Vêm publicadas apenas as que o
+site já informava (comodato e desconto para cliente fibra); as demais começam vazias.
+
+**Valores automáticos nos textos** (Textos do site, banners, perguntas, páginas, artigos e
+condições): `{menor_preco}`, `{preco_fibra}`, `{instalacao}`, `{instalacao_fibra}` ("grátis" ou o
+valor), `{instalacao_fibra_valor}` (sempre em R$), `{desconto_fibra}` e `{comodato_curto}`. Eles
+usam os planos de carro e moto publicados. Assim, nenhum texto precisa ter preço digitado.
 
 ## Banners
 

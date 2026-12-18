@@ -267,3 +267,18 @@ input:focus, select:focus, textarea:focus { border-color: var(--purple); }
 .auth-card .small { text-align: center; margin-top: 18px; }
 .auth-card ol { padding-left: 20px; }
 .empty-note { padding: 20px; margin: 0; }
+
+/* Preços e Condições Comerciais */
+.section-label { font-size: 1rem; margin: 8px 0 12px; }
+.plan-pricing { margin-bottom: 14px; }
+.plan-pricing > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; list-style: none; }
+.plan-pricing > summary::-webkit-details-marker { display: none; }
+.plan-pricing > summary::before { content: "▸"; color: var(--muted, #8b80a8); transition: transform .15s; }
+.plan-pricing[open] > summary::before { transform: rotate(90deg); }
+.plan-pricing .group-title { font-size: .9rem; margin: 18px 0 8px; text-transform: uppercase; letter-spacing: .04em; opacity: .75; }
+.condition-row { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start; padding: 12px 0; border-top: 1px solid rgba(127, 127, 160, .18); }
+.condition-row .field-checkbox { padding-top: 28px; white-space: nowrap; }
+.pending-list { margin-top: 8px; }
+.pending-list ul { margin: 6px 0 0; padding-left: 18px; }
+.history-summary { white-space: pre-line; font-size: .88rem; }
+@media (max-width: 720px) { .condition-row { grid-template-columns: 1fr; } .condition-row .field-checkbox { padding-top: 0; } }

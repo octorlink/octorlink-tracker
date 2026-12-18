@@ -26,7 +26,7 @@ $pages[] = array_merge($base, [
     'intro' => 'Acompanhe seu carro ou moto pelo aplicativo, com instalação feita pela OctorLink.',
     'focus_keyword' => 'rastreador veicular em Eunápolis',
     'seo_title' => 'OctorLink Tracker | Rastreador para Carro e Moto em Eunápolis',
-    'meta_description' => 'Rastreador para carro e moto em Eunápolis com instalação feita pela OctorLink. Cliente de internet fibra OctorLink paga menos e não paga instalação. Contrate pelo WhatsApp.',
+    'meta_description' => 'Rastreador para carro e moto em Eunápolis com instalação feita pela OctorLink. Cliente de internet fibra OctorLink paga menos na mensalidade. Contrate pelo WhatsApp.',
     'schema_type' => 'WebPage',
 ]);
 
@@ -49,7 +49,7 @@ $pages[] = array_merge($base, [
 <li><strong>Empresas</strong> que precisam de <a href="/rastreamento-de-frotas/">rastreamento de frotas</a>, com proposta sob medida.</li>
 </ul>
 <h2>Empresa de rastreamento veicular com atendimento local</h2>
-<p>A OctorLink é uma empresa de Eunápolis. Isso significa contratação pelo WhatsApp, instalação agendada com a nossa equipe e suporte de quem conhece a cidade. Se você já é cliente da internet fibra OctorLink, tem mensalidade menor e não paga a instalação. Saiba mais sobre o <a href="/rastreador-veicular-em-eunapolis/">rastreador veicular em Eunápolis</a> e veja <a href="/como-funciona/">como funciona a contratação</a>.</p>
+<p>A OctorLink é uma empresa de Eunápolis. Isso significa contratação pelo WhatsApp, instalação agendada com a nossa equipe e suporte de quem conhece a cidade. Se você já é cliente da internet fibra OctorLink, tem mensalidade menor e instalação {instalacao_fibra}. Saiba mais sobre o <a href="/rastreador-veicular-em-eunapolis/">rastreador veicular em Eunápolis</a> e veja <a href="/como-funciona/">como funciona a contratação</a>.</p>
 HTML
     ,
     'seo_title' => 'Rastreador Veicular para Carro e Moto | OctorLink Tracker',
@@ -71,7 +71,7 @@ $pages[] = array_merge($base, [
 <ul>
 <li><strong>Atendimento local:</strong> a equipe está na cidade, o que facilita o agendamento da instalação e o suporte.</li>
 <li><strong>Equipamento em comodato:</strong> o rastreador é cedido conforme o contrato, sem custo de compra do aparelho.</li>
-<li><strong>Condição especial para cliente fibra:</strong> quem tem internet OctorLink ativa paga uma mensalidade menor e não paga instalação.</li>
+<li><strong>Condição especial para cliente fibra:</strong> quem tem internet OctorLink ativa paga uma mensalidade menor com instalação {instalacao_fibra}.</li>
 <li><strong>Contratação simples:</strong> tudo é combinado pelo WhatsApp.</li>
 </ul>
 <h2>Monitoramento veicular para carros, motos e frotas em Eunápolis</h2>
@@ -96,7 +96,7 @@ $pages[] = array_merge($base, [
 <h2>Como funciona o rastreador GPS no carro</h2>
 <p>O equipamento é instalado por um técnico da OctorLink em um ponto discreto do veículo. Ele usa GPS para identificar a posição do carro e envia essa informação para a plataforma de rastreamento. Depois da instalação, você recebe o acesso ao aplicativo. Veja o passo a passo em <a href="/como-funciona/">como funciona</a>.</p>
 <h2>Sem comprar o equipamento</h2>
-<p>O rastreador fica em comodato, conforme o contrato. Você paga apenas a mensalidade do plano e, se não for cliente da internet OctorLink, a taxa de instalação. Clientes com fibra OctorLink ativa não pagam instalação. Também tem moto? Conheça o <a href="/rastreador-para-moto/">rastreador para moto</a>.</p>
+<p>O rastreador fica em comodato, conforme o contrato. Você paga a mensalidade do plano e, se não for cliente da internet OctorLink, a taxa de instalação, conforme as condições comerciais. Clientes com fibra OctorLink ativa têm instalação {instalacao_fibra}. Também tem moto? Conheça o <a href="/rastreador-para-moto/">rastreador para moto</a>.</p>
 HTML
     ,
     'seo_title' => 'Rastreador para Carro em Eunápolis | OctorLink Tracker',
@@ -117,7 +117,7 @@ $pages[] = array_merge($base, [
 <h2>Ideal para quem trabalha com a moto</h2>
 <p>Entregadores, mototaxistas e profissionais que passam o dia na rua sabem quanto a moto vale. O rastreamento veicular ajuda a manter o controle do veículo pelo aplicativo, com o suporte de uma empresa da cidade. Para empresas com várias motos, veja o <a href="/rastreamento-de-frotas/">rastreamento de frotas</a>.</p>
 <h2>Instalação feita pela OctorLink</h2>
-<p>A instalação é agendada pelo WhatsApp e feita por um técnico da OctorLink. O equipamento fica em comodato, conforme o contrato, e clientes da internet fibra OctorLink têm mensalidade menor e instalação gratuita. Tem carro também? Conheça o <a href="/rastreador-para-carro/">rastreador para carro</a>.</p>
+<p>A instalação é agendada pelo WhatsApp e feita por um técnico da OctorLink. O equipamento fica em comodato, conforme o contrato, e clientes da internet fibra OctorLink têm mensalidade menor e instalação {instalacao_fibra}. Tem carro também? Conheça o <a href="/rastreador-para-carro/">rastreador para carro</a>.</p>
 HTML
     ,
     'seo_title' => 'Rastreador para Moto em Eunápolis | OctorLink Tracker',
@@ -167,7 +167,7 @@ $pages[] = array_merge($base, [
 <h2>Comodato do equipamento</h2>
 <p>O rastreador é cedido em comodato. Isso quer dizer que o equipamento pertence à OctorLink e fica com você enquanto o contrato estiver ativo, conforme as condições descritas nele.</p>
 <h2>Condições para clientes da internet OctorLink</h2>
-<p>Quem tem internet fibra OctorLink ativa tem mensalidade menor e não paga a instalação. Os valores atualizados estão na seção de planos. Veja também o <a href="/rastreador-para-carro/">rastreador para carro</a>, o <a href="/rastreador-para-moto/">rastreador para moto</a> e o <a href="/rastreamento-de-frotas/">rastreamento de frotas</a>.</p>
+<p>Quem tem internet fibra OctorLink ativa tem mensalidade menor e instalação {instalacao_fibra}. Os valores atualizados estão na seção de planos. Veja também o <a href="/rastreador-para-carro/">rastreador para carro</a>, o <a href="/rastreador-para-moto/">rastreador para moto</a> e o <a href="/rastreamento-de-frotas/">rastreamento de frotas</a>.</p>
 HTML
     ,
     'seo_title' => 'Como Funciona o Rastreador Veicular | OctorLink Tracker',

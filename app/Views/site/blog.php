@@ -22,7 +22,7 @@
         <div class="post-card-body">
           <p class="post-meta"><?php if ($p['category'] !== ''): ?><span class="post-cat"><?= e($p['category']) ?></span><?php endif; ?><time datetime="<?= e(date('Y-m-d', strtotime($p['published_at'] ?: $p['created_at']))) ?>"><?= e(date_br($p['published_at'] ?: $p['created_at'])) ?></time></p>
           <h2 class="post-title"><a href="<?= e($href) ?>"><?= e($p['title']) ?></a></h2>
-          <p><?= e(truncate(strip_tags((string) ($p['excerpt'] ?: $p['body'])), 170)) ?></p>
+          <p><?= e(truncate(strip_tags(fill((string) ($p['excerpt'] ?: $p['body']), false)), 170)) ?></p>
           <a class="post-more" href="<?= e($href) ?>">Ler artigo <?= icon('arrow-right') ?></a>
         </div>
       </article>

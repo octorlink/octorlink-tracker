@@ -3,11 +3,9 @@ $showFiber = setting('plans_show_fiber_price', '1') === '1';
 // Nas páginas dos próprios planos o nome não vira link (evita link para a mesma página)
 $linkPlans = strpos((string) ($page['slug'] ?? ''), 'planos/') !== 0;
 $vehicle = in_array($planFilter, ['carro', 'moto', 'frota'], true) ? $planFilter : '';
-$tokens = App\Models\Plan::priceTokens();
-$fee = function ($v) {
-    if ($v === null || $v === '') return 'consulte';
-    return (float) $v == 0 ? 'grátis' : money($v);
-};
+$tokens = App\Models\Pricing::tokens();
+$fee = function ($v) { return App\Models\Pricing::feeLabel($v); };
+$conditions = App\Models\Pricing::publishedConditions();
 ?>
 <div class="divider" aria-hidden="true"><span></span></div>
 <section class="section" id="planos" data-plans-section>
@@ -43,21 +41,22 @@ $fee = function ($v) {
           <div class="plan-price-row">
             <?php if ($p['price_current'] === null): ?>
             <span class="price-label">Valor</span>
-            <span class="plan-price plan-price-text"><?= e(t('plans.no_price', 'Sob consulta')) ?></span>
+            <span class="plan-price plan-price-text"><?= e(App\Models\Pricing::missingText()) ?></span>
             <?php else: ?>
             <span class="price-label"><?= e(t('plans.price_label', 'A partir de')) ?></span>
             <span class="plan-price">
-              <?php if ($p['promo_active'] && $p['price_monthly'] !== null): ?><s><?= e(money($p['price_monthly'])) ?></s><?php endif; ?>
+              <?php if ($p['promo_active']): ?><s><?= e(money($p['price_monthly'])) ?></s><?php endif; ?>
               <?= e(money($p['price_current'])) ?><small>/mês</small>
             </span>
             <?php endif; ?>
           </div>
           <?php if ($p['promo_active'] && ($p['promo_label'] !== '' || $p['promo_until'])): ?><p class="plan-promo"><?= e($p['promo_label'] ?: 'Promoção') ?><?= $p['promo_until'] ? ' até ' . e(date_br($p['promo_until'])) : '' ?></p><?php endif; ?>
-          <?php if ($p['price_current'] !== null || ($p['install_fee'] !== null && $p['install_fee'] !== '')): ?><p class="plan-meta">Instalação: <strong><?= e($fee($p['install_fee'])) ?></strong></p><?php endif; ?>
-          <?php if ($showFiber && $p['price_fiber_client'] !== null && $p['price_fiber_client'] !== ''): ?>
-          <p class="plan-fiber"><?= icon('wifi') ?> <span><?= e(t('plans.fiber_label', 'Cliente fibra OctorLink')) ?>: <strong><?= e(money($p['price_fiber_client'])) ?>/mês</strong> · instalação <strong><?= e($fee($p['install_fee_fiber'])) ?></strong></span></p>
+          <?php if ($p['pricing_visible'] && $p['special_discount_text'] !== ''): ?><p class="plan-promo"><?= e($p['special_discount_text']) ?></p><?php endif; ?>
+          <?php if ($p['price_current'] !== null): ?><p class="plan-meta">Instalação: <strong><?= e($fee($p['install_current'])) ?></strong><?php if ($p['install_promo_active'] && $p['install_promo_label'] !== ''): ?> · <?= e($p['install_promo_label']) ?><?= $p['install_promo_until'] ? ' até ' . e(date_br($p['install_promo_until'])) : '' ?><?php endif; ?></p><?php endif; ?>
+          <?php if ($showFiber && $p['price_fiber'] !== null): ?>
+          <p class="plan-fiber"><?= icon('wifi') ?> <span><?= e(t('plans.fiber_label', 'Cliente fibra OctorLink')) ?>: <strong><?= e(money($p['price_fiber'])) ?>/mês</strong> · instalação <strong><?= e($p['install_fiber_current'] === null ? mb_strtolower(App\Models\Pricing::missingText()) : $fee($p['install_fiber_current'])) ?></strong></span></p>
           <?php endif; ?>
-          <?php if ($p['comodato_text'] !== ''): ?><p class="plan-meta"><?= e($p['comodato_text']) ?></p><?php endif; ?>
+          <?php if ($p['pricing_visible'] && $p['comodato_text'] !== ''): ?><p class="plan-meta"><?= e($p['comodato_text']) ?></p><?php endif; ?>
           <?php $btnText = $p['button_text'] !== '' ? $p['button_text'] : t('plans.button', 'Contratar pelo WhatsApp'); ?>
           <?php if ($p['contract_link'] !== ''): ?>
           <a class="btn btn-primary btn-block" href="<?= e($p['contract_link']) ?>" target="_blank" rel="nofollow noopener" data-contract data-plan="<?= e($p['name']) ?>"><?= e($btnText) ?> <?= icon('arrow-right') ?></a>
@@ -80,7 +79,8 @@ $fee = function ($v) {
       </div>
     </div>
     <?php endif; ?>
-    <?php if (t('plans.callout2_title') !== '' && t('plans.callout2_price') !== ''): ?>
+    <?php $callout2Price = t('plans.callout2_price'); ?>
+    <?php if (t('plans.callout2_title') !== '' && strpos($callout2Price, '{') !== false && fill($callout2Price) !== ''): ?>
     <div class="callout-bar">
       <div>
         <h3><?= e(t('plans.callout2_title')) ?></h3>
@@ -93,6 +93,14 @@ $fee = function ($v) {
     </div>
     <?php endif; ?>
     <?php endif; ?>
-    <?php if (t('plans.footnote')): ?><p class="plans-footnote"><?= e(fill(t('plans.footnote'))) ?></p><?php endif; ?>
+    <?php if ($plans && $conditions): ?>
+    <div class="conditions-box" data-conditions>
+      <h3><?= e(setting('cc_section_title', 'Condições comerciais')) ?></h3>
+      <ul>
+        <?php foreach ($conditions as $label => $text): ?><li><strong><?= e($label) ?>:</strong> <?= e($text) ?></li><?php endforeach; ?>
+      </ul>
+    </div>
+    <?php endif; ?>
+    <?php if (fill(t('plans.footnote')) !== ''): ?><p class="plans-footnote"><?= e(fill(t('plans.footnote'))) ?></p><?php endif; ?>
   </div>
 </section>

@@ -6,6 +6,7 @@ $current = '/' . trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '
 $nav = [
     ['Dashboard', '/admin', 'home'],
     ['Planos', '/admin/planos', 'tag'],
+    ['Preços e Condições Comerciais', '/admin/precos', 'dollar'],
     ['Banners', '/admin/banners', 'layers'],
     ['Páginas', '/admin/paginas', 'file'],
     ['SEO', '/admin/seo-paginas', 'search'],

@@ -66,7 +66,7 @@ $posts[] = [
 <h2>4. De quem é o equipamento</h2>
 <p>Em muitos serviços, o equipamento é cedido em <strong>comodato</strong>: ele pertence à empresa e fica com você enquanto durar o contrato. Entenda as regras de devolução ao final. No OctorLink Tracker, o equipamento é cedido em comodato, conforme as condições do contrato.</p>
 <h2>5. Valores completos: mensalidade e instalação</h2>
-<p>Some a mensalidade com a taxa de instalação e confira se há condições especiais. Clientes da internet fibra OctorLink, por exemplo, têm mensalidade menor e instalação gratuita no OctorLink Tracker. Os valores atualizados ficam sempre na <a href="/#planos">seção de planos</a>.</p>
+<p>Some a mensalidade com a taxa de instalação e confira se há condições especiais. Clientes da internet fibra OctorLink, por exemplo, têm mensalidade menor e instalação {instalacao_fibra} no OctorLink Tracker. Os valores atualizados ficam sempre na <a href="/#planos">seção de planos</a>.</p>
 <h2>6. Atendimento local</h2>
 <p>Ter a empresa na mesma cidade facilita o agendamento, o suporte e a resolução de dúvidas. A OctorLink é uma empresa de Eunápolis, e o contato é feito pelo WhatsApp com a nossa equipe.</p>
 <h2>Checklist rápido</h2>
@@ -205,14 +205,14 @@ $posts[] = [
     'focus_keyword' => 'rastreador veicular cliente OctorLink',
     'published_at' => '2026-12-12 09:00:00',
     'seo_title' => 'Rastreador com condição especial para cliente fibra OctorLink',
-    'meta_description' => 'Cliente da internet fibra OctorLink tem mensalidade menor e instalação gratuita no OctorLink Tracker. Veja como contratar o rastreador.',
-    'excerpt' => 'Quem já tem a internet fibra OctorLink paga menos no rastreador e não paga a instalação. Veja como funciona e como contratar.',
+    'meta_description' => 'Cliente da internet fibra OctorLink tem condições especiais no OctorLink Tracker. Veja como contratar o rastreador.',
+    'excerpt' => 'Quem já tem a internet fibra OctorLink tem condições especiais no rastreador. Veja como funciona e como contratar.',
     'body' => <<<'HTML'
 <p>O OctorLink Tracker é o serviço de rastreamento veicular da OctorLink, a mesma empresa da internet fibra óptica de Eunápolis. Por isso, quem já é cliente da internet tem uma <strong>condição especial</strong> no rastreador.</p>
 <h2>O que muda para o cliente fibra</h2>
 <ul>
 <li><strong>Mensalidade menor</strong> que a do plano para quem não é cliente da internet.</li>
-<li><strong>Instalação gratuita</strong> do rastreador.</li>
+<li><strong>Instalação {instalacao_fibra}</strong> do rastreador.</li>
 </ul>
 <p>Os valores atualizados de cada plano estão sempre na <a href="/#planos">seção de planos</a> do site.</p>
 <h2>Quem pode aproveitar</h2>

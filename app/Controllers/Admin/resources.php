@@ -20,7 +20,7 @@ return [
     // -----------------------------------------------------------------
     'planos' => [
         'table' => 'plans', 'title' => 'Planos', 'singular' => 'plano', 'icon' => 'tag',
-        'description' => 'Os planos publicados aparecem automaticamente no site, na ordem definida aqui.',
+        'description' => 'Os planos publicados aparecem automaticamente no site, na ordem definida aqui. Valores e condições: menu Preços e Condições Comerciais.',
         'order' => 'sort_order', 'sortable' => true, 'duplicable' => true, 'preview' => true,
         'toggle' => ['field' => 'status', 'on' => 'published', 'off' => 'inactive', 'label_on' => 'Publicado', 'label_off' => 'Inativo'],
         'list' => [
@@ -35,9 +35,8 @@ return [
         ],
         'groups' => [
             'Informações do plano' => ['name', 'slug', 'description', 'category', 'vehicle_type', 'icon', 'image_id'],
-            'Preços' => ['price_monthly', 'price_promo', 'promo_label', 'promo_until', 'install_fee'],
-            'Condições para clientes de fibra OctorLink' => ['price_fiber_client', 'install_fee_fiber', 'fiber_conditions'],
-            'Benefícios e condições' => ['benefits', 'comodato_text'],
+            'Preços e condições' => ['pricing_note'],
+            'Benefícios' => ['benefits'],
             'Destaque e exibição' => ['badge', 'is_featured', 'status', 'sort_order'],
             'Botão de contratação' => ['button_text', 'contract_link', 'whatsapp_message'],
             'SEO da página do plano' => ['seo_preview', 'seo_title', 'meta_description', 'create_redirect'],
@@ -50,16 +49,8 @@ return [
             'vehicle_type' => ['label' => 'Tipo de veículo', 'type' => 'select', 'options' => Plan::VEHICLE_TYPES, 'default' => 'todos', 'help' => 'Define em quais páginas o plano aparece. "Carro e moto" aparece em todas.'],
             'icon' => ['label' => 'Ícone do card', 'type' => 'select', 'options' => Plan::ICON_CHOICES, 'default' => '', 'help' => 'Se enviar uma imagem, ela substitui o ícone.'],
             'image_id' => ['label' => 'Imagem', 'type' => 'image'],
-            'price_monthly' => ['label' => 'Preço mensal (cliente sem internet OctorLink)', 'type' => 'money', 'help' => 'Deixe vazio para mostrar "Sob consulta" no site.'],
-            'price_promo' => ['label' => 'Preço promocional (opcional)', 'type' => 'money', 'help' => 'Deixe vazio para não ter promoção.'],
-            'promo_label' => ['label' => 'Texto da promoção', 'type' => 'text', 'max' => 80, 'placeholder' => 'Ex.: Oferta de lançamento'],
-            'promo_until' => ['label' => 'Promoção válida até', 'type' => 'date', 'help' => 'Depois desta data o site volta ao preço normal sozinho.'],
-            'install_fee' => ['label' => 'Valor de instalação (avulsa)', 'type' => 'money', 'help' => 'Use 0 para instalação grátis. Vazio mostra "consulte".'],
-            'price_fiber_client' => ['label' => 'Mensalidade para cliente fibra OctorLink', 'type' => 'money', 'help' => 'Vazio = não mostra condição especial.'],
-            'install_fee_fiber' => ['label' => 'Instalação para cliente fibra OctorLink', 'type' => 'money', 'help' => 'Use 0 para instalação grátis.'],
-            'fiber_conditions' => ['label' => 'Observação da condição especial', 'type' => 'text', 'max' => 255],
+            'pricing_note' => ['label' => 'Mensalidades, instalação, promoções e condições', 'type' => 'note', 'virtual' => true, 'link' => '/admin/precos', 'link_text' => 'Abrir Preços e Condições Comerciais', 'help' => 'Os valores e condições deste plano são editados em Preços e Condições Comerciais, com prévia, publicação e histórico. Plano novo começa sem preço (o site mostra "Consulte condições").'],
             'benefits' => ['label' => 'Lista de benefícios', 'type' => 'list', 'virtual' => true, 'help' => 'Um benefício por linha. Arraste para reordenar.'],
-            'comodato_text' => ['label' => 'Condição de comodato', 'type' => 'text', 'max' => 255, 'default' => 'Equipamento em comodato, conforme contrato.'],
             'badge' => ['label' => 'Etiqueta', 'type' => 'text', 'max' => 60, 'suggestions' => ['Mais contratado', 'Melhor custo-benefício', 'Novidade', 'Promoção'], 'help' => 'Aparece no topo do card. Deixe vazio para não exibir.'],
             'is_featured' => ['label' => 'Plano em destaque', 'type' => 'checkbox', 'help' => 'Card com borda e sombra de destaque.'],
             'status' => ['label' => 'Status de publicação', 'type' => 'select', 'options' => Plan::STATUSES, 'default' => 'published'],

@@ -102,6 +102,17 @@ CREATE TABLE IF NOT EXISTS plans (
   install_fee_fiber      DECIMAL(10,2) NULL,                     -- instalação para cliente de fibra (0 = grátis)
   fiber_conditions       VARCHAR(255)  NOT NULL DEFAULT '',      -- texto livre das condições especiais
   comodato_text          VARCHAR(255)  NOT NULL DEFAULT '',
+  pricing_published      TINYINT(1)    NOT NULL DEFAULT 1,         -- 0 = preços e condições do plano despublicados
+  price_on_request       TINYINT(1)    NOT NULL DEFAULT 0,         -- 1 = valor sob consulta
+  missing_price_mode     VARCHAR(12)   NOT NULL DEFAULT '',        -- '' = regra geral | consulte | ocultar
+  special_discount_text  VARCHAR(255)  NOT NULL DEFAULT '',
+  special_conditions     VARCHAR(500)  NOT NULL DEFAULT '',
+  install_free           TINYINT(1)    NOT NULL DEFAULT 0,
+  install_fee_promo      DECIMAL(10,2) NULL,
+  install_promo_label    VARCHAR(80)   NOT NULL DEFAULT '',
+  install_promo_until    DATE          NULL,
+  extra_fees_text        VARCHAR(255)  NOT NULL DEFAULT '',
+  install_exemption_text VARCHAR(255)  NOT NULL DEFAULT '',
   image_id               INT UNSIGNED  NULL,
   badge                  VARCHAR(60)   NOT NULL DEFAULT '',      -- ex.: Mais contratado
   is_featured            TINYINT(1)    NOT NULL DEFAULT 0,
@@ -229,6 +240,25 @@ CREATE TABLE IF NOT EXISTS whatsapp_clicks (
   referrer     VARCHAR(255) NOT NULL DEFAULT '',
   INDEX idx_time (clicked_at),
   INDEX idx_plan (plan_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Preços e condições comerciais: rascunho e histórico de versões publicadas --
+CREATE TABLE IF NOT EXISTS pricing_drafts (
+  id          INT UNSIGNED PRIMARY KEY,
+  data        LONGTEXT     NOT NULL,
+  user_id     INT UNSIGNED NULL,
+  updated_at  DATETIME     NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pricing_history (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  action      VARCHAR(20)  NOT NULL,
+  user_id     INT UNSIGNED NULL,
+  user_name   VARCHAR(120) NOT NULL DEFAULT '',
+  summary     TEXT         NULL,
+  snapshot    LONGTEXT     NOT NULL,
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Histórico de alterações do painel -------------------------------------

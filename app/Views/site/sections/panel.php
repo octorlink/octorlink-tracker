@@ -6,10 +6,11 @@
         <?php if (t('panel.kicker') !== ''): ?><p class="pill"><span class="dot"></span><?= e(t('panel.kicker')) ?></p><?php endif; ?>
         <h2 class="panel-title"><?= hl(t('panel.title')) ?></h2>
         <?php if (t('panel.text') !== ''): ?><p class="panel-text"><?= e(fill(t('panel.text'))) ?></p><?php endif; ?>
-        <?php if (t('panel.callout') !== ''): ?>
+        <?php $calloutBig = fill(t('panel.callout_big')); $calloutText = fill(t('panel.callout')); ?>
+        <?php if ($calloutText !== '' && (t('panel.callout_big') === '' || $calloutBig !== '')): ?>
         <div class="panel-callout">
-          <?php if (t('panel.callout_big') !== ''): ?><span class="callout-big"><?= e(fill(t('panel.callout_big'))) ?></span><?php endif; ?>
-          <p><?= e(fill(t('panel.callout'))) ?></p>
+          <?php if ($calloutBig !== ''): ?><span class="callout-big"><?= e($calloutBig) ?></span><?php endif; ?>
+          <p><?= e($calloutText) ?></p>
         </div>
         <?php endif; ?>
         <div class="panel-actions">

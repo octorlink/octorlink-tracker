@@ -9,7 +9,7 @@
       <?php foreach ($faqs as $f): ?>
       <details class="faq-item">
         <summary><?= e($f['question']) ?><span class="faq-plus" aria-hidden="true"><?= icon('plus') ?></span></summary>
-        <div class="faq-answer"><?= paragraphs(fill($f['answer'])) ?></div>
+        <div class="faq-answer"><?= paragraphs(fill($f['answer'], false)) ?></div>
       </details>
       <?php endforeach; ?>
     </div>

@@ -17,6 +17,10 @@ $wrapClass = 'field field-' . $type . ($error ? ' has-error' : '');
     <span class="switch-ui" aria-hidden="true"></span>
     <span class="switch-label"><?= e($f['label']) ?></span>
   </label>
+<?php elseif ($type === 'note'): ?>
+  <span class="label"><?= e($f['label']) ?></span>
+  <p class="help"><?= e($help) ?></p>
+  <?php if (!empty($f['link'])): ?><a class="btn btn-sm" href="<?= e($f['link']) ?>"><?= e($f['link_text'] ?? 'Abrir') ?></a><?php endif; ?>
 <?php elseif ($type === 'seo_preview'): ?>
   <span class="label"><?= e($f['label']) ?></span>
   <div class="serp" data-serp data-base="<?= e(base_url()) ?>" data-prefix="<?= e($f['prefix'] ?? '') ?>" data-suffix="<?= e(setting('title_suffix', ' | OctorLink Tracker')) ?>">
@@ -114,5 +118,5 @@ $wrapClass = 'field field-' . $type . ($error ? ' has-error' : '');
   <?php endif; ?>
 <?php endif; ?>
 <?php if ($error): ?><p class="error-text"><?= e($error) ?></p><?php endif; ?>
-<?php if ($help && $type !== 'seo_preview'): ?><p class="help"><?= e($help) ?></p><?php endif; ?>
+<?php if ($help && $type !== 'seo_preview' && $type !== 'note'): ?><p class="help"><?= e($help) ?></p><?php endif; ?>
 </div>

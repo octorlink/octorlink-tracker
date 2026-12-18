@@ -26,6 +26,7 @@ As instalações novas já saem com o banco completo e não precisam disto.
 | `database/migrations/004_planos_dezembro.sql` | Atualiza os 9 planos (ordem, descrições, benefícios, preços e preço de cliente fibra com R$ 10,00 a menos, editável por plano), ajusta os textos de preço para "a partir de" e tira o formulário de contato do site (religa em Empresa e contato). Substitui os dados atuais desses planos. |
 | `database/migrations/005_app_rodape.sql` | Adiciona os links do aplicativo no rodapé (Google Play já preenchido; App Store vazio até ser informado). |
 | `database/migrations/006_app_ios.sql` | Preenche o link do aplicativo na App Store (iPhone), se o campo ainda estiver vazio. |
+| `database/migrations/007_precos_condicoes.sql` | Cria o módulo Preços e Condições Comerciais (novos campos comerciais dos planos, rascunho, histórico e condições gerais) e troca, nos textos do site, as condições escritas à mão ("não paga instalação", "instalação gratuita", "R$ 0", "Equipamento em comodato") pelos valores automáticos. Só substitui essas frases exatas; o resto dos textos não muda. |
 
 Cada migração roda uma única vez (fica registrada na tabela `migrations`).
 

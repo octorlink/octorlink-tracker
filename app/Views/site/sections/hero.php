@@ -42,7 +42,7 @@ if (!$isHome && !$banners) {
           </div>
           <?php if (t('hero.trust') !== ''): ?><p class="hero-trust"><?= icon('check') ?> <?= e(fill(t('hero.trust'))) ?></p><?php endif; ?>
         <?php elseif ($page['intro']): ?>
-          <p class="hero-text"><?= e(fill($page['intro'])) ?></p>
+          <p class="hero-text"><?= e(fill($page['intro'], false)) ?></p>
         <?php endif; ?>
       </div>
       <?php if (!$simple): ?>

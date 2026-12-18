@@ -48,11 +48,12 @@ $favicon = media_url(setting('favicon_id')) ?: '/assets/img/icon-512.png';
 <div class="preview-bar" role="status"><strong>Pré-visualização</strong> · <?= e($preview) ?> · esta página não é indexada e só aparece para quem está logado no painel.</div>
 <?php endif; ?>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-<?php if (t('announce.badge') !== '' || t('announce.text') !== ''): ?>
+<?php $announceText = fill(t('announce.text')); ?>
+<?php if ($announceText !== ''): ?>
 <div class="announce">
   <div class="container announce-inner">
     <?php if (t('announce.badge') !== ''): ?><span class="announce-badge"><?= e(t('announce.badge')) ?></span><?php endif; ?>
-    <span class="announce-text"><?= e(fill(t('announce.text'))) ?></span>
+    <span class="announce-text"><?= e($announceText) ?></span>
     <?php if (t('announce.link') !== ''): ?><a href="/#planos"><?= e(t('announce.link')) ?> <?= icon('arrow-right') ?></a><?php endif; ?>
   </div>
 </div>

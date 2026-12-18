@@ -29,6 +29,15 @@ class Settings
         return (isset($all[$key]) && $all[$key] !== '') ? $all[$key] : $default;
     }
 
+    /** Substitui valores só nesta requisição (pré-visualização de rascunhos). */
+    public static function override(array $values)
+    {
+        self::all();
+        foreach ($values as $k => $v) {
+            self::$data[$k] = (string) $v;
+        }
+    }
+
     public static function set($key, $value)
     {
         DB::exec(

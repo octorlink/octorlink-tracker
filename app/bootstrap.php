@@ -9,7 +9,7 @@ define('APP_PATH', ROOT_PATH . '/app');
 define('PUBLIC_PATH', ROOT_PATH . '/public');
 define('UPLOAD_PATH', PUBLIC_PATH . '/uploads');
 define('STORAGE_PATH', ROOT_PATH . '/storage');
-define('APP_VERSION', '2.4');
+define('APP_VERSION', '2.5');
 
 // Autoload simples: App\Core\DB -> app/Core/DB.php
 // Só aceita nomes de classe válidos e arquivos dentro de app/ (lista branca de pastas).

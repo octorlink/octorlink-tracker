@@ -129,6 +129,7 @@ class AdminController
         $section = $seg[0] ?? '';
         $a = $seg[1] ?? '';
         $b = $seg[2] ?? '';
+        $c = $seg[3] ?? '';
         $crud = new Crud();
 
         if ($section === '') { $this->dashboard(); return; }
@@ -158,6 +159,7 @@ class AdminController
         }
 
         switch ($section) {
+            case 'precos':  (new PricingController())->handle($method, $a, $b, $c); return;
             case 'textos':  $this->texts($method); return;
             case 'imagens': $this->media($method, $a, $b); return;
             case 'cliques': $this->clicks(); return;
@@ -337,6 +339,10 @@ class AdminController
                         continue;
                     }
                     $v = trim(str_replace("\r\n", "\n", (string) $_POST[$field]));
+                    if ($v !== (string) $b['value'] && has_typed_price($v)) {
+                        $errors[] = $b['label'] . ': não digite preços nos textos. Use {menor_preco}, {preco_fibra}, {instalacao} ou {instalacao_fibra}; os valores vêm de Preços e Condições Comerciais. Este texto não foi salvo.';
+                        continue;
+                    }
                 }
                 if ($v !== (string) $b['value']) {
                     DB::update('content_blocks', ['value' => $v, 'updated_at' => date('Y-m-d H:i:s')], $b['id']);

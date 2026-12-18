@@ -38,6 +38,14 @@ return function () {
         'whatsapp_float_label'    => 'Fale no WhatsApp',
         'lead_form_enabled'       => '0',
         'app_android_url'         => 'https://play.google.com/store/apps/details?id=br.com.rs.painel',
+        'cc_missing_mode'         => 'consulte',
+        'cc_missing_text'         => 'Consulte condições',
+        'cc_section_title'        => 'Condições comerciais',
+        'cc_comodato'             => 'Equipamento em comodato, conforme contrato.',
+        'cc_comodato_on'          => '1',
+        'cc_comodato_curto'       => 'Equipamento em comodato',
+        'cc_desconto_fibra'       => 'Cliente com internet fibra OctorLink ativa tem mensalidade a partir de {preco_fibra} e instalação {instalacao_fibra}.',
+        'cc_desconto_fibra_on'    => '1',
         'app_ios_url'             => 'https://apps.apple.com/br/app/octorlink-tracker/id6761153144',
         'contact_phone'           => '(73) 98226-4379',
         'contact_email'           => 'contato@octorlink.com',
@@ -67,7 +75,7 @@ return function () {
     $blocks = [
         // grupo, chave, rótulo, tipo, valor
         ['Barra de aviso (topo)', 'announce.badge', 'Selo da barra (deixe vazio para esconder a barra)', 'text', 'Cliente fibra'],
-        ['Barra de aviso (topo)', 'announce.text', 'Texto da barra', 'text', 'Quem tem internet OctorLink paga a partir de {preco_fibra}/mês e não paga instalação'],
+        ['Barra de aviso (topo)', 'announce.text', 'Texto da barra', 'text', 'Quem tem internet OctorLink paga a partir de {preco_fibra}/mês, com instalação {instalacao_fibra}'],
         ['Barra de aviso (topo)', 'announce.link', 'Texto do link da barra', 'text', 'Ver planos'],
 
         ['Cabeçalho e rodapé', 'header.cta', 'Botão do cabeçalho', 'text', 'Orçamento'],
@@ -78,7 +86,7 @@ return function () {
         ['Topo das páginas', 'hero.eyebrow', 'Selo acima do título (páginas internas)', 'text', 'OctorLink Tracker · Eunápolis - BA'],
         ['Topo das páginas', 'hero.price', 'Frase de preço no topo (vazio para esconder)', 'text', 'A partir de {menor_preco}/mês.'],
         ['Topo das páginas', 'hero.secondary', 'Texto do segundo botão', 'text', 'Como funciona'],
-        ['Topo das páginas', 'hero.trust', 'Linha de confiança abaixo dos botões', 'text', 'Instalação pela equipe OctorLink · Equipamento em comodato · Atendimento local'],
+        ['Topo das páginas', 'hero.trust', 'Linha de confiança abaixo dos botões', 'text', 'Instalação pela equipe OctorLink · {comodato_curto} · Atendimento local'],
         ['Topo das páginas', 'app.image', 'Imagem do aplicativo no topo (captura de tela; vazio mostra a ilustração)', 'image', ''],
         ['Topo das páginas', 'app.mock_label', 'Texto da ilustração do celular', 'text', 'OctorLink Tracker'],
 
@@ -87,8 +95,8 @@ return function () {
 
         ['Destaque cliente fibra', 'panel.kicker', 'Selo', 'text', 'Exclusivo'],
         ['Destaque cliente fibra', 'panel.title', 'Título (use *asteriscos* para destacar)', 'text', 'Cliente OctorLink Fibra paga *menos no rastreador*'],
-        ['Destaque cliente fibra', 'panel.text', 'Texto', 'textarea', 'Quem tem a internet fibra da OctorLink ativa paga a partir de {preco_fibra}/mês no OctorLink Tracker e não paga a instalação.'],
-        ['Destaque cliente fibra', 'panel.callout_big', 'Destaque grande do quadro', 'text', 'R$ 0'],
+        ['Destaque cliente fibra', 'panel.text', 'Texto', 'textarea', 'Quem tem a internet fibra da OctorLink ativa paga a partir de {preco_fibra}/mês no OctorLink Tracker , com instalação {instalacao_fibra}.'],
+        ['Destaque cliente fibra', 'panel.callout_big', 'Destaque grande do quadro (use {instalacao_fibra_valor} ou outro valor automático)', 'text', '{instalacao_fibra_valor}'],
         ['Destaque cliente fibra', 'panel.callout', 'Texto do quadro', 'textarea', 'de instalação para cliente fibra. Sem internet OctorLink, a instalação custa {instalacao}.'],
         ['Destaque cliente fibra', 'panel.button', 'Texto do botão', 'text', 'Fazer minha cotação'],
         ['Destaque cliente fibra', 'panel.note', 'Observação abaixo dos botões', 'text', 'Valores e condições confirmados no momento da contratação.'],
@@ -102,14 +110,13 @@ return function () {
         ['Planos', 'plans.fiber_label', 'Rótulo do preço para cliente fibra', 'text', 'Cliente fibra OctorLink'],
         ['Planos', 'plans.button', 'Texto do botão dos planos', 'text', 'Contratar pelo WhatsApp'],
         ['Planos', 'plans.callout_title', 'Quadro abaixo dos planos: título (vazio para esconder)', 'text', 'Já é cliente da internet OctorLink?'],
-        ['Planos', 'plans.callout_text', 'Quadro abaixo dos planos: texto', 'text', 'Mensalidade menor e instalação grátis para quem tem a fibra OctorLink ativa.'],
+        ['Planos', 'plans.callout_text', 'Quadro abaixo dos planos: texto', 'text', 'Mensalidade menor e instalação {instalacao_fibra} para quem tem a fibra OctorLink ativa.'],
         ['Planos', 'plans.callout_label', 'Quadro abaixo dos planos: rótulo do preço', 'text', 'Cliente fibra, a partir de'],
-        ['Planos', 'plans.no_price', 'Texto no lugar do preço quando o plano não tem valor', 'text', 'Sob consulta'],
         ['Planos', 'plans.callout2_title', 'Segundo quadro (ex.: plano com bloqueio): título. Preencha título e preço para exibir', 'text', ''],
         ['Planos', 'plans.callout2_text', 'Segundo quadro: texto', 'text', 'Qualquer veículo com bloqueio remoto, para mais segurança.'],
         ['Planos', 'plans.callout2_label', 'Segundo quadro: rótulo do preço', 'text', 'Qualquer veículo com bloqueio'],
-        ['Planos', 'plans.callout2_price', 'Segundo quadro: preço (ex.: R$ 00,00)', 'text', ''],
-        ['Planos', 'plans.footnote', 'Observação abaixo dos planos', 'textarea', 'Carro, moto e linha pesada: equipamento em comodato, conforme contrato. Instalação das demais categorias informada no atendimento. Condições confirmadas no momento da contratação.'],
+        ['Planos', 'plans.callout2_price', 'Segundo quadro: valor automático (ex.: {menor_preco} ou {preco_fibra}). Preço digitado não é aceito', 'text', ''],
+        ['Planos', 'plans.footnote', 'Observação abaixo dos planos', 'textarea', 'Condições confirmadas no momento da contratação.'],
 
         ['Como funciona', 'how.kicker', 'Selo acima do título', 'text', 'Simples assim'],
         ['Como funciona', 'how.title', 'Título (use *asteriscos* para destacar)', 'text', 'Como funciona em *3 passos*'],
@@ -126,7 +133,7 @@ return function () {
         ['Diferenciais', 'why.kicker', 'Selo acima do título', 'text', 'Diferenciais'],
         ['Diferenciais', 'why.title', 'Título (use *asteriscos* para destacar)', 'text', 'Por que escolher o *OctorLink Tracker?*'],
         ['Diferenciais', 'why.subtitle', 'Subtítulo', 'textarea', 'Rastreamento veicular com atendimento de uma empresa da sua cidade.'],
-        ['Diferenciais', 'why.items', 'Diferenciais (um por linha, no formato Título | Texto)', 'textarea', "Equipe em Eunápolis | Instalação e suporte feitos pela própria OctorLink, sem intermediários.\nAtendimento humano | Você fala com a nossa equipe pelo WhatsApp.\nMesma empresa da sua internet | Cliente fibra OctorLink paga a partir de {preco_fibra}/mês e não paga instalação.\nInstalação agendada | O técnico vai no dia e horário combinados com você.\nCondições claras | Valores no site e equipamento em comodato, conforme contrato."],
+        ['Diferenciais', 'why.items', 'Diferenciais (um por linha, no formato Título | Texto)', 'textarea', "Equipe em Eunápolis | Instalação e suporte feitos pela própria OctorLink, sem intermediários.\nAtendimento humano | Você fala com a nossa equipe pelo WhatsApp.\nMesma empresa da sua internet | Cliente fibra OctorLink paga a partir de {preco_fibra}/mês, com instalação {instalacao_fibra}.\nInstalação agendada | O técnico vai no dia e horário combinados com você.\nCondições claras | Valores no site e equipamento em comodato, conforme contrato."],
 
         ['Depoimentos', 'testimonials.title', 'Título', 'text', 'O que dizem nossos *clientes*'],
 
@@ -165,7 +172,7 @@ return function () {
         ['Localização pelo aplicativo', 'Consulte onde o seu veículo está pelo celular.', 'map-pin', 1],
         ['Instalação por técnico OctorLink', 'O equipamento é instalado pela equipe técnica da OctorLink.', 'tool', 1],
         ['Equipamento em comodato', 'O rastreador é cedido em comodato, conforme o contrato.', 'shield', 1],
-        ['Desconto para cliente fibra', 'Quem tem internet OctorLink ativa paga menos e não paga instalação.', 'wifi', 1],
+        ['Desconto para cliente fibra', 'Quem tem internet OctorLink ativa paga a partir de {preco_fibra}/mês, com instalação {instalacao_fibra}.', 'wifi', 1],
         ['Atendimento local', 'Empresa de Eunápolis, com atendimento pelo WhatsApp.', 'message', 1],
         // Publicados no site institucional - confirmar antes de ativar
         ['Rastreamento em tempo real', 'Acompanhe a localização do seu veículo 24h por dia, com atualização contínua.', 'radar', 0],
@@ -212,7 +219,7 @@ return function () {
     // -----------------------------------------------------------------
     DB::insert('banners', [
         'title'       => 'Rastreador veicular · Eunápolis - BA',
-        'subtitle'    => 'Acompanhe a localização do seu carro ou moto pelo aplicativo, com instalação feita pelos técnicos da OctorLink. Cliente de internet OctorLink paga a partir de {preco_fibra}/mês e não paga instalação.',
+        'subtitle'    => 'Acompanhe a localização do seu carro ou moto pelo aplicativo, com instalação feita pelos técnicos da OctorLink. Cliente de internet OctorLink paga a partir de {preco_fibra}/mês, com instalação {instalacao_fibra}.',
         'button_text' => 'Falar com a equipe no WhatsApp',
         'button_link' => '',
         'page_id'     => null,
@@ -224,7 +231,7 @@ return function () {
     // Perguntas frequentes (gerais)
     // -----------------------------------------------------------------
     $faqs = [
-        ['Quanto custa o rastreador OctorLink Tracker?', 'Os valores atualizados estão na seção de planos desta página. Clientes com internet fibra OctorLink ativa têm mensalidade menor e instalação gratuita.'],
+        ['Quanto custa o rastreador OctorLink Tracker?', 'Os valores atualizados estão na seção de planos desta página. Clientes com internet fibra OctorLink ativa têm mensalidade menor e instalação {instalacao_fibra}.'],
         ['Preciso ser cliente da internet OctorLink para contratar?', 'Não. Qualquer pessoa pode contratar o OctorLink Tracker. Quem já é cliente da internet fibra OctorLink tem condições especiais.'],
         ['O equipamento é meu?', 'O equipamento fica em comodato, ou seja, é cedido pela OctorLink durante o contrato, conforme as condições descritas nele.'],
         ['Quem faz a instalação?', 'A instalação é feita por um técnico da OctorLink, com dia e horário combinados pelo WhatsApp.'],

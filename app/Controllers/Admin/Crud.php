@@ -349,12 +349,20 @@ class Crud
     {
         $id = $existing ? (int) $existing['id'] : 0;
 
+        // Preços só vêm de Preços e Condições Comerciais (nunca digitados em textos)
+        $priceFields = ['planos' => ['name', 'description', 'badge', 'button_text', 'whatsapp_message', 'seo_title', 'meta_description'],
+            'banners' => ['title', 'subtitle', 'button_text'], 'perguntas' => ['question', 'answer'], 'beneficios' => ['title', 'description'],
+            'paginas' => ['title', 'h1', 'intro', 'body', 'seo_title', 'meta_description', 'og_title', 'og_description'],
+            'blog' => ['title', 'excerpt', 'body', 'seo_title', 'meta_description', 'og_title', 'og_description']];
+        foreach ($priceFields[$key] ?? [] as $pf) {
+            if (isset($data[$pf]) && has_typed_price($data[$pf])) {
+                $errors[$pf] = 'Não digite preços aqui. Use {menor_preco}, {preco_fibra}, {instalacao} ou {instalacao_fibra}: os valores vêm de Preços e Condições Comerciais.';
+            }
+        }
+
         if ($key === 'planos') {
             $wanted = str_replace('/', '-', slugify($data['slug'] !== '' ? $data['slug'] : $data['name']));
             $data['slug'] = $values['slug'] = Plan::uniqueSlug($wanted !== '' ? $wanted : $data['name'], $id);
-            if ($data['price_promo'] !== null && $data['price_monthly'] !== null && $data['price_promo'] >= $data['price_monthly']) {
-                $errors['price_promo'] = 'O preço promocional deve ser menor que o preço mensal.';
-            }
         }
 
         if ($key === 'paginas') {

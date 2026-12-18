@@ -14,8 +14,8 @@
   <div class="container narrow">
     <article class="glass-card prose post-body">
       <?php if ($post['cover_id']): ?><figure class="post-figure"><?= media_img($post['cover_id'], '', false) ?></figure><?php endif; ?>
-      <?php if (trim((string) $post['excerpt']) !== ''): ?><p class="post-lead"><?= e($post['excerpt']) ?></p><?php endif; ?>
-      <?= $post['body'] /* HTML já higienizado ao salvar no painel */ ?>
+      <?php if (trim((string) $post['excerpt']) !== ''): ?><p class="post-lead"><?= e(fill($post['excerpt'], false)) ?></p><?php endif; ?>
+      <?= fill($post['body'], false, true) /* HTML já higienizado ao salvar no painel; valores de Preços e Condições */ ?>
     </article>
     <div class="post-cta glass-card">
       <div>
@@ -31,7 +31,7 @@
       <article class="post-card">
         <div class="post-card-body">
           <h3 class="post-title"><a href="<?= e($href) ?>"><?= e($p['title']) ?></a></h3>
-          <p><?= e(truncate(strip_tags((string) $p['excerpt']), 120)) ?></p>
+          <p><?= e(truncate(strip_tags(fill((string) $p['excerpt'], false)), 120)) ?></p>
         </div>
       </article>
       <?php endforeach; ?>

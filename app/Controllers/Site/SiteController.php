@@ -4,6 +4,7 @@ namespace App\Controllers\Site;
 use App\Core\DB;
 use App\Core\View;
 use App\Models\Plan;
+use App\Models\Pricing;
 use App\Models\Page;
 
 /**
@@ -218,8 +219,8 @@ class SiteController
                 if ($p['price_current'] !== null) {
                     $offers[] = ['@type' => 'Offer', 'name' => $p['name'], 'price' => number_format($p['price_current'], 2, '.', ''), 'priceCurrency' => 'BRL', 'availability' => 'https://schema.org/InStock', 'url' => Plan::url($p, true)];
                 }
-                if ($p['price_fiber_client'] !== null && $p['price_fiber_client'] !== '') {
-                    $offers[] = ['@type' => 'Offer', 'name' => $p['name'] . ' (cliente fibra OctorLink)', 'price' => number_format((float) $p['price_fiber_client'], 2, '.', ''), 'priceCurrency' => 'BRL', 'availability' => 'https://schema.org/InStock', 'url' => Plan::url($p, true)];
+                if ($p['price_fiber'] !== null) {
+                    $offers[] = ['@type' => 'Offer', 'name' => $p['name'] . ' (cliente fibra OctorLink)', 'price' => number_format($p['price_fiber'], 2, '.', ''), 'priceCurrency' => 'BRL', 'availability' => 'https://schema.org/InStock', 'url' => Plan::url($p, true)];
                 }
             }
             if ($offers) { $service['offers'] = $offers; }
@@ -229,7 +230,7 @@ class SiteController
         if ($faqs) {
             $graph[] = [
                 '@type' => 'FAQPage', 'mainEntity' => array_map(function ($f) {
-                    return ['@type' => 'Question', 'name' => $f['question'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => strip_tags($f['answer'])]];
+                    return ['@type' => 'Question', 'name' => $f['question'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => strip_tags(fill($f['answer'], false))]];
                 }, $faqs),
             ];
         }
@@ -287,21 +288,30 @@ class SiteController
         }
         $body .= '<h3>Valores e condições</h3>';
         if ($plan['price_current'] === null) {
-            $body .= '<p>Os valores deste plano são informados sob consulta. Fale com a equipe pelo WhatsApp para receber a proposta para o seu caso.</p>';
+            $body .= '<p><strong>' . e(Pricing::missingText()) . '.</strong> Fale com a equipe pelo WhatsApp para receber a proposta para o seu caso.</p>';
         } else {
-            $body .= '<p>Mensalidade a partir de <strong>' . e(money($plan['price_current'])) . '</strong>';
-            if ($plan['install_fee'] !== null && $plan['install_fee'] !== '') {
-                $body .= ' e instalação de <strong>' . e((float) $plan['install_fee'] == 0 ? 'R$ 0,00 (grátis)' : money($plan['install_fee'])) . '</strong>';
+            $body .= '<p>Mensalidade a partir de <strong>' . e(money($plan['price_current'])) . '/mês</strong>';
+            if ($plan['promo_active']) {
+                $body .= ' (' . e($plan['promo_label'] !== '' ? $plan['promo_label'] : 'promoção') . ($plan['promo_until'] ? ' até ' . e(date_br($plan['promo_until'])) : '') . ')';
+            }
+            $body .= ', instalação <strong>' . e(Pricing::feeLabel($plan['install_current'])) . '</strong>';
+            if ($plan['install_promo_active'] && $plan['install_promo_label'] !== '') {
+                $body .= ' (' . e($plan['install_promo_label']) . ($plan['install_promo_until'] ? ' até ' . e(date_br($plan['install_promo_until'])) : '') . ')';
             }
             $body .= '.</p>';
+            if ($plan['price_fiber'] !== null) {
+                $body .= '<p>Cliente da internet fibra OctorLink paga <strong>' . e(money($plan['price_fiber'])) . '/mês</strong>, com instalação <strong>'
+                    . e(Pricing::feeLabel($plan['install_fiber_current'])) . '</strong>.</p>';
+            }
         }
-        if ($plan['price_fiber_client'] !== null && $plan['price_fiber_client'] !== '') {
-            $body .= '<p>Cliente da internet fibra OctorLink paga <strong>' . e(money($plan['price_fiber_client'])) . '/mês</strong>'
-                . (($plan['install_fee_fiber'] !== null && $plan['install_fee_fiber'] !== '') ? ', com instalação ' . e((float) $plan['install_fee_fiber'] == 0 ? 'grátis' : money($plan['install_fee_fiber'])) : '') . '.'
-                . ($plan['fiber_conditions'] !== '' ? ' ' . e($plan['fiber_conditions']) : '') . '</p>';
-        }
-        if ($plan['comodato_text'] !== '') {
-            $body .= '<p>' . e($plan['comodato_text']) . '</p>';
+        $planConds = Pricing::planConditions($plan);
+        $generalConds = Pricing::publishedConditions();
+        if ($planConds || $generalConds) {
+            $body .= '<ul>';
+            foreach ($planConds + $generalConds as $label => $text) {
+                $body .= '<li><strong>' . e($label) . ':</strong> ' . e($text) . '</li>';
+            }
+            $body .= '</ul>';
         }
         // Links internos para as páginas relacionadas que estiverem publicadas
         $related = ['carro' => 'rastreador-para-carro', 'moto' => 'rastreador-para-moto', 'frota' => 'rastreamento-de-frotas', 'linha-pesada' => 'rastreamento-de-frotas'];
@@ -338,8 +348,8 @@ class SiteController
         if ($plan['price_current'] !== null) {
             $offers[] = ['@type' => 'Offer', 'price' => number_format($plan['price_current'], 2, '.', ''), 'priceCurrency' => 'BRL', 'availability' => 'https://schema.org/InStock', 'url' => Plan::url($plan, true), 'seller' => ['@id' => base_url() . '/#empresa']];
         }
-        if ($plan['price_fiber_client'] !== null && $plan['price_fiber_client'] !== '') {
-            $offers[] = ['@type' => 'Offer', 'name' => 'Cliente fibra OctorLink', 'price' => number_format((float) $plan['price_fiber_client'], 2, '.', ''), 'priceCurrency' => 'BRL', 'availability' => 'https://schema.org/InStock', 'url' => Plan::url($plan, true), 'seller' => ['@id' => base_url() . '/#empresa']];
+        if ($plan['price_fiber'] !== null) {
+            $offers[] = ['@type' => 'Offer', 'name' => 'Cliente fibra OctorLink', 'price' => number_format($plan['price_fiber'], 2, '.', ''), 'priceCurrency' => 'BRL', 'availability' => 'https://schema.org/InStock', 'url' => Plan::url($plan, true), 'seller' => ['@id' => base_url() . '/#empresa']];
         }
         $extra = [];
         // Product só é publicado quando há preço (o Google exige "offers" para Product)
@@ -565,7 +575,10 @@ class SiteController
         $plan = null;
         $planId = (int) ($_GET['plano'] ?? 0);
         if ($planId > 0) {
-            $plan = DB::one("SELECT id, name, price_monthly, price_promo, promo_until, price_fiber_client, whatsapp_message, vehicle_type FROM plans WHERE id = ? AND status = 'published'", [$planId]);
+            $plan = Plan::find($planId);
+            if ($plan && $plan['status'] !== 'published') {
+                $plan = null;
+            }
         }
         $vehicle = (string) ($_GET['veiculo'] ?? '');
         if (!in_array($vehicle, ['carro', 'moto', 'frota'], true)) {
@@ -574,8 +587,14 @@ class SiteController
 
         if ($plan) {
             $msg = $plan['whatsapp_message'] !== '' ? $plan['whatsapp_message'] : setting('whatsapp_msg_plan', setting('whatsapp_msg_default'));
-            $price = Plan::promoActive($plan) ? $plan['price_promo'] : $plan['price_monthly'];
-            $msg = strtr($msg, ['{plano}' => $plan['name'], '{preco}' => ($price === null || $price === '') ? 'sob consulta' : money($price), '{preco_fibra}' => $plan['price_fiber_client'] !== null ? money($plan['price_fiber_client']) : '']);
+            // Valores publicados em Preços e Condições Comerciais (nunca inventados)
+            $missing = mb_strtolower(Pricing::missingText());
+            $msg = strtr($msg, [
+                '{plano}' => $plan['name'],
+                '{preco}' => $plan['price_current'] === null ? $missing : money($plan['price_current']),
+                '{preco_fibra}' => $plan['price_fiber'] === null ? $missing : money($plan['price_fiber']),
+                '{instalacao}' => $plan['price_current'] === null ? $missing : Pricing::feeLabel($plan['install_current']),
+            ]);
         } elseif ($vehicle !== '') {
             $msg = setting('whatsapp_msg_' . $vehicle, setting('whatsapp_msg_default'));
         } else {

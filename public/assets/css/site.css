@@ -478,3 +478,12 @@ strong { color: var(--white); font-weight: 600; }
 .store-badge .icon { width: 22px; height: 22px; fill: currentColor; stroke: none; }
 .store-badge span { display: flex; flex-direction: column; }
 .store-badge small { font-size: .68rem; font-weight: 500; color: var(--muted); }
+
+/* Textos com preço não cadastrado ficam vazios: não ocupam espaço */
+.section-head p:empty, .panel-text:empty, .panel-note:empty, .hero-text:empty, .hero-trust:empty, .plans-footnote:empty, .why-item p:empty, .glass-card p:empty, .faq-answer p:empty { display: none; }
+
+/* Quadro de condições comerciais (Preços e Condições Comerciais no painel) */
+.conditions-box { margin-top: 28px; padding: 22px 24px; border-radius: 18px; border: 1px solid rgba(167, 139, 250, .28); background: rgba(124, 58, 237, .08); }
+.conditions-box h3 { margin: 0 0 10px; font-size: 1.05rem; }
+.conditions-box ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--muted, #c4b5fd); font-size: .95rem; }
+.conditions-box strong { color: var(--text, #fff); }
