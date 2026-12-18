@@ -96,6 +96,14 @@ $favicon = media_url(setting('favicon_id')) ?: '/assets/img/icon-512.png';
     <div class="footer-brand">
       <img src="<?= e(logo_url(false, 'light')) ?>" alt="<?= e($siteName) ?>" width="228" height="32" loading="lazy">
       <p><?= e(t('footer.about')) ?></p>
+      <?php $appAndroid = setting('app_android_url'); $appIos = setting('app_ios_url'); ?>
+      <?php if ($appAndroid || $appIos): ?>
+      <p class="footer-app-title">Baixe o aplicativo</p>
+      <div class="store-badges">
+        <?php if ($appAndroid): ?><a class="store-badge" href="<?= e($appAndroid) ?>" target="_blank" rel="noopener" data-app="android"><?= icon('play') ?><span><small>Disponível no</small>Google Play</span></a><?php endif; ?>
+        <?php if ($appIos): ?><a class="store-badge" href="<?= e($appIos) ?>" target="_blank" rel="noopener" data-app="ios"><?= icon('apple') ?><span><small>Baixar na</small>App Store</span></a><?php endif; ?>
+      </div>
+      <?php endif; ?>
     </div>
     <?php
       // Links internos para SEO: páginas de serviço e páginas por cidade publicadas

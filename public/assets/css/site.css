@@ -469,3 +469,12 @@ strong { color: var(--white); font-weight: 600; }
   .lead-form { grid-template-columns: 1fr; }
   .post-cta { flex-direction: column; align-items: flex-start; }
 }
+
+/* Rodapé: botões das lojas de aplicativo */
+.footer-app-title { margin: 18px 0 10px; font-weight: 700; color: var(--white); font-size: .9rem; }
+.store-badges { display: flex; gap: 10px; flex-wrap: wrap; }
+.store-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; border-radius: 12px; background: #000; border: 1px solid var(--line-strong); color: var(--white); font-weight: 700; font-size: 1rem; line-height: 1.1; }
+.store-badge:hover { border-color: var(--pink-soft); color: var(--white); }
+.store-badge .icon { width: 22px; height: 22px; fill: currentColor; stroke: none; }
+.store-badge span { display: flex; flex-direction: column; }
+.store-badge small { font-size: .68rem; font-weight: 500; color: var(--muted); }

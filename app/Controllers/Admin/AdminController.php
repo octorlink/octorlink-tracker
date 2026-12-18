@@ -26,6 +26,7 @@ class AdminController
                     'WhatsApp' => ['whatsapp_number', 'whatsapp_number_secondary', 'whatsapp_secondary_label', 'whatsapp_float_label'],
                     'Mensagens automáticas' => ['whatsapp_msg_default', 'whatsapp_msg_carro', 'whatsapp_msg_moto', 'whatsapp_msg_frota', 'whatsapp_msg_plan'],
                     'Botões e links' => ['quote_link', 'contact_phone', 'contact_email', 'instagram_url', 'facebook_url', 'octorlink_site_url'],
+                    'Aplicativo de rastreamento (rodapé)' => ['app_android_url', 'app_ios_url'],
                 ],
                 'fields' => [
                     'whatsapp_number' => ['label' => 'WhatsApp principal (com DDD)', 'type' => 'text', 'required' => true, 'help' => 'Ex.: 73 98226-4379. O código do Brasil (55) é adicionado automaticamente. Usado em todos os botões.'],
@@ -43,6 +44,8 @@ class AdminController
                     'instagram_url' => ['label' => 'Instagram (link)', 'type' => 'url'],
                     'facebook_url' => ['label' => 'Facebook (link)', 'type' => 'url'],
                     'octorlink_site_url' => ['label' => 'Site institucional OctorLink', 'type' => 'url'],
+                    'app_android_url' => ['label' => 'Link do app no Google Play (Android)', 'type' => 'url', 'help' => 'Vazio = o botão do Android não aparece.'],
+                    'app_ios_url' => ['label' => 'Link do app na App Store (iPhone)', 'type' => 'url', 'help' => 'Vazio = o botão do iPhone não aparece.'],
                 ],
             ],
             'contato' => [

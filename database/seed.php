@@ -37,6 +37,8 @@ return function () {
         'whatsapp_msg_plan'       => 'Olá! Tenho interesse no plano {plano} do OctorLink Tracker.',
         'whatsapp_float_label'    => 'Fale no WhatsApp',
         'lead_form_enabled'       => '0',
+        'app_android_url'         => 'https://play.google.com/store/apps/details?id=br.com.rs.painel',
+        'app_ios_url'             => '',
         'contact_phone'           => '(73) 98226-4379',
         'contact_email'           => 'contato@octorlink.com',
         'contact_address'         => '',
