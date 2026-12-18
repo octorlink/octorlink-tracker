@@ -19,6 +19,10 @@ class View
 
     public static function fetch($view, array $data = [])
     {
+        // Só nomes simples de template (letras, números, - _ /), sempre dentro de app/Views
+        if (!preg_match('~^[a-z0-9_\-]+(/[a-z0-9_\-]+){0,3}$~i', (string) $view)) {
+            throw new \RuntimeException('Nome de view inválido.');
+        }
         $file = APP_PATH . '/Views/' . $view . '.php';
         if (!is_file($file)) {
             throw new \RuntimeException('View não encontrada: ' . $view);

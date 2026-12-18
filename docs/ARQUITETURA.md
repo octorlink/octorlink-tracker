@@ -30,7 +30,7 @@ storage/                 logs/, installed.lock
 
 ## Fluxo de uma página pública
 
-1. `.htaccess` envia a URL para `public/index.php`.
+1. `.htaccess` envia a URL para `public/index.php`, que só carrega `app/bootstrap.php` e chama `App\Core\Kernel::run()`.
 2. Verifica instalação, força HTTPS e envia cabeçalhos de segurança.
 3. `/admin...` vai para o painel; `/sitemap.xml`, `/robots.txt` e `/whatsapp` têm rotas próprias.
 4. Demais URLs: confere a tabela `redirects` (301), normaliza a barra final e busca a página

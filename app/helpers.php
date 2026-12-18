@@ -97,6 +97,13 @@ function redirect($to, $code = 302)
     exit;
 }
 
+/** Caminho da URL pedida, decodificado, sempre começando com "/". */
+function request_path()
+{
+    $path = '/' . ltrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+    return rawurldecode($path);
+}
+
 function request_method()
 {
     return strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');

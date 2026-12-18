@@ -43,6 +43,14 @@ Detalhes em [docs/INSTALACAO.md](docs/INSTALACAO.md).
 
 ## Teste funcional
 
+Para rodar localmente com o servidor embutido do PHP:
+
+```bash
+php -S 127.0.0.1:8080 -t public bin/dev-router.php
+```
+
+A pasta `tests/` fica só no repositório: não vai no pacote .zip da hospedagem.
+
 ```bash
 pip install requests
 python3 tests/functional_test.py https://SEU-AMBIENTE-DE-TESTES admin@email SenhaDoAdmin

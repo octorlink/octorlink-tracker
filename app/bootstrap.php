@@ -9,16 +9,17 @@ define('APP_PATH', ROOT_PATH . '/app');
 define('PUBLIC_PATH', ROOT_PATH . '/public');
 define('UPLOAD_PATH', PUBLIC_PATH . '/uploads');
 define('STORAGE_PATH', ROOT_PATH . '/storage');
-define('APP_VERSION', '1.0.0');
+define('APP_VERSION', '2.1.1');
 
 // Autoload simples: App\Core\DB -> app/Core/DB.php
+// Só aceita nomes de classe válidos e arquivos dentro de app/ (lista branca de pastas).
 spl_autoload_register(function ($class) {
-    if (strpos($class, 'App\\') !== 0) {
+    if (!preg_match('/^App\\\\(Core|Models|Controllers)(\\\\[A-Za-z][A-Za-z0-9]*){1,2}$/', $class)) {
         return;
     }
-    $file = APP_PATH . '/' . str_replace('\\', '/', substr($class, 4)) . '.php';
-    if (is_file($file)) {
-        require $file;
+    $file = realpath(APP_PATH . '/' . str_replace('\\', '/', substr($class, 4)) . '.php');
+    if ($file !== false && strpos($file, realpath(APP_PATH) . DIRECTORY_SEPARATOR) === 0) {
+        require_once $file;
     }
 });
 

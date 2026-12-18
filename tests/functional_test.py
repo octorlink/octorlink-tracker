@@ -177,7 +177,7 @@ s.post(BASE + f'/admin/banners/{bid}/status', data={'_csrf': t}, allow_redirects
 check('Banner desativado some do site', 'Banner editado' not in public('/').text)
 s.post(BASE + f'/admin/banners/{bid}/excluir', data={'_csrf': t}, allow_redirects=False)
 t = token(s, '/admin/imagens')
-r = s.post(BASE + '/admin/imagens/enviar', data={'_csrf': t, 'alt_text': 'x'}, files={'files[]': ('shell.png', b'<?php system($_GET["c"]); ?>', 'image/png')}, allow_redirects=True)
+r = s.post(BASE + '/admin/imagens/enviar', data={'_csrf': t, 'alt_text': 'x'}, files={'files[]': ('teste.png', b'<' + b'?php echo "arquivo de teste"; ?' + b'>', 'image/png')}, allow_redirects=True)
 check('Upload de arquivo PHP disfarçado de PNG é recusado', 'Formato não permitido' in r.text or 'não é uma imagem' in r.text)
 r = s.post(BASE + '/admin/imagens/enviar', data={'_csrf': t, 'alt_text': 'x'}, files={'files[]': ('logo.svg', b'<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"></svg>', 'image/svg+xml')}, allow_redirects=True)
 check('SVG com script é recusado', 'código não permitido' in r.text)
