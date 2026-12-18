@@ -41,7 +41,7 @@ $fee = function ($v) {
         <div class="plan-foot">
           <div class="plan-price-row">
             <?php if ($p['price_current'] === null): ?>
-            <span class="price-label"><?= e(t('plans.price_label', 'A partir de')) ?></span>
+            <span class="price-label">Valor</span>
             <span class="plan-price plan-price-text"><?= e(t('plans.no_price', 'Sob consulta')) ?></span>
             <?php else: ?>
             <span class="price-label"><?= e(t('plans.price_label', 'A partir de')) ?></span>
@@ -52,7 +52,7 @@ $fee = function ($v) {
             <?php endif; ?>
           </div>
           <?php if ($p['promo_active'] && ($p['promo_label'] !== '' || $p['promo_until'])): ?><p class="plan-promo"><?= e($p['promo_label'] ?: 'Promoção') ?><?= $p['promo_until'] ? ' até ' . e(date_br($p['promo_until'])) : '' ?></p><?php endif; ?>
-          <p class="plan-meta">Instalação: <strong><?= e($fee($p['install_fee'])) ?></strong></p>
+          <?php if ($p['price_current'] !== null || ($p['install_fee'] !== null && $p['install_fee'] !== '')): ?><p class="plan-meta">Instalação: <strong><?= e($fee($p['install_fee'])) ?></strong></p><?php endif; ?>
           <?php if ($showFiber && $p['price_fiber_client'] !== null && $p['price_fiber_client'] !== ''): ?>
           <p class="plan-fiber"><?= icon('wifi') ?> <span><?= e(t('plans.fiber_label', 'Cliente fibra OctorLink')) ?>: <strong><?= e(money($p['price_fiber_client'])) ?>/mês</strong> · instalação <strong><?= e($fee($p['install_fee_fiber'])) ?></strong></span></p>
           <?php endif; ?>

@@ -94,7 +94,7 @@ return function () {
 
         ['Planos', 'plans.kicker', 'Selo acima do título', 'text', 'Rastreador veicular em Eunápolis'],
         ['Planos', 'plans.title', 'Título (use *asteriscos* para destacar)', 'text', 'Planos para *Eunápolis*'],
-        ['Planos', 'plans.subtitle', 'Subtítulo', 'textarea', 'Rastreador para carro e moto, com instalação feita pela OctorLink. Cliente de internet fibra OctorLink tem mensalidade menor e instalação gratuita.'],
+        ['Planos', 'plans.subtitle', 'Subtítulo', 'textarea', 'Rastreamento para carro, moto, linha pesada, veículos elétricos, pessoas, pets e objetos. No carro e na moto, cliente de internet fibra OctorLink tem mensalidade menor e instalação gratuita.'],
         ['Planos', 'plans.price_label', 'Rótulo do preço', 'text', 'A partir de'],
         ['Planos', 'plans.fiber_label', 'Rótulo do preço para cliente fibra', 'text', 'Cliente fibra OctorLink'],
         ['Planos', 'plans.button', 'Texto do botão dos planos', 'text', 'Contratar pelo WhatsApp'],
@@ -106,7 +106,7 @@ return function () {
         ['Planos', 'plans.callout2_text', 'Segundo quadro: texto', 'text', 'Qualquer veículo com bloqueio remoto, para mais segurança.'],
         ['Planos', 'plans.callout2_label', 'Segundo quadro: rótulo do preço', 'text', 'Qualquer veículo com bloqueio'],
         ['Planos', 'plans.callout2_price', 'Segundo quadro: preço (ex.: R$ 00,00)', 'text', ''],
-        ['Planos', 'plans.footnote', 'Observação abaixo dos planos', 'textarea', 'Equipamento em comodato, conforme contrato. Valores e condições sujeitos à confirmação no momento da contratação.'],
+        ['Planos', 'plans.footnote', 'Observação abaixo dos planos', 'textarea', 'Carro e moto: equipamento em comodato, conforme contrato. Demais categorias: valores sob consulta. Condições confirmadas no momento da contratação.'],
 
         ['Como funciona', 'how.kicker', 'Selo acima do título', 'text', 'Simples assim'],
         ['Como funciona', 'how.title', 'Título (use *asteriscos* para destacar)', 'text', 'Como funciona em *3 passos*'],
@@ -186,8 +186,8 @@ return function () {
     // -----------------------------------------------------------------
     // Mesmas condições para carro e moto; um card para cada tipo de veículo.
     $seedPlans = [
-        ['Carro', 'rastreador-para-carro', 'carro', 'Para o carro do dia a dia, com a localização na palma da mão.'],
         ['Moto', 'rastreador-para-moto', 'moto', 'Para a moto de trabalho ou de passeio em Eunápolis e região.'],
+        ['Carro', 'rastreador-para-carro', 'carro', 'Para o carro do dia a dia, com a localização na palma da mão.'],
     ];
     $benefits = [
         'Acompanhamento do veículo pelo aplicativo',
@@ -207,8 +207,8 @@ return function () {
             'install_fee_fiber'  => 0.00,
             'fiber_conditions'   => 'Para clientes com internet fibra OctorLink ativa.',
             'comodato_text'      => 'Equipamento em comodato, conforme contrato.',
-            'badge'              => '',
-            'is_featured'        => 0,
+            'badge'              => $sp[2] === 'carro' ? 'Destaque' : '',
+            'is_featured'        => $sp[2] === 'carro' ? 1 : 0,
             'whatsapp_message'   => '',
             'status'             => 'published',
             'sort_order'         => $order,
@@ -218,24 +218,34 @@ return function () {
         }
     }
 
-    // Categorias do modelo de referência que a OctorLink ainda não confirmou:
-    // ficam INATIVAS e sem preço. Para exibir, preencha preço e benefícios no painel e publique.
-    $pendingPlans = [
-        ['Linha Pesada', 'rastreador-linha-pesada', 'linha-pesada', 'Rastreamento para caminhões e veículos de carga.'],
-        ['Bicicleta Elétrica', 'rastreador-bicicleta-eletrica', 'bike-eletrica', 'Localização para bicicleta elétrica.'],
-        ['Moto Elétrica', 'rastreador-moto-eletrica', 'moto-eletrica', 'Localização para moto elétrica e scooter.'],
-        ['Monitoramento de Pessoas', 'monitoramento-de-pessoas', 'pessoas', 'Acompanhamento da localização de idosos e familiares.'],
-        ['Monitoramento Infantil', 'monitoramento-infantil', 'infantil', 'Acompanhamento da localização de crianças.'],
-        ['Monitoramento de Pets', 'monitoramento-de-pets', 'pets', 'Localização de cães, gatos e outros animais.'],
-        ['Monitoramento de Objetos', 'monitoramento-de-objetos', 'objetos', 'Localização de bolsas, ferramentas, equipamentos e cargas.'],
+    // Demais categorias: publicadas sem preço definido (aparecem como "Sob consulta").
+    // Preencha preço, instalação e condições no painel quando a OctorLink definir os valores.
+    $extraPlans = [
+        ['Linha Pesada', 'rastreador-linha-pesada', 'linha-pesada', 'Para caminhões e veículos de carga que rodam pela região.',
+            ['Localização do veículo pelo aplicativo', 'Indicado para caminhões e utilitários', 'Proposta conforme o tipo de veículo']],
+        ['Bicicleta Elétrica', 'rastreador-bicicleta-eletrica', 'bike-eletrica', 'Para quem usa a bike elétrica no dia a dia.',
+            ['Localização pelo celular', 'Equipamento discreto', 'Mais tranquilidade contra furtos']],
+        ['Moto Elétrica', 'rastreador-moto-eletrica', 'moto-eletrica', 'Para motos elétricas e scooters.',
+            ['Localização pelo celular', 'Equipamento discreto', 'Mais tranquilidade contra furtos']],
+        ['Monitoramento de Pessoas', 'monitoramento-de-pessoas', 'pessoas', 'Para acompanhar idosos e familiares que precisam de atenção.',
+            ['Localização pelo celular', 'Acompanhamento no dia a dia', 'Tranquilidade para a família']],
+        ['Monitoramento Infantil', 'monitoramento-infantil', 'infantil', 'Para saber onde as crianças estão no caminho da escola e de casa.',
+            ['Localização pelo celular', 'Pode ir na mochila', 'Tranquilidade para os pais']],
+        ['Monitoramento de Pets', 'monitoramento-de-pets', 'pets', 'Para cães, gatos e outros animais da família.',
+            ['Localização pelo celular', 'Pode ir na coleira', 'Ajuda a evitar perdas e fugas']],
+        ['Monitoramento de Objetos', 'monitoramento-de-objetos', 'objetos', 'Para bolsas, ferramentas, equipamentos e cargas.',
+            ['Localização pelo celular', 'Pode ficar escondido no objeto', 'Ajuda a evitar furtos e perdas']],
     ];
-    foreach ($pendingPlans as $k => $pp) {
-        DB::insert('plans', [
+    foreach ($extraPlans as $k => $pp) {
+        $planId = DB::insert('plans', [
             'name' => $pp[0], 'slug' => $pp[1], 'description' => $pp[3], 'vehicle_type' => $pp[2],
             'price_monthly' => null, 'price_promo' => null, 'price_fiber_client' => null, 'install_fee' => null, 'install_fee_fiber' => null,
             'fiber_conditions' => '', 'comodato_text' => '', 'badge' => '', 'is_featured' => 0, 'whatsapp_message' => '',
-            'status' => 'inactive', 'sort_order' => 10 + $k,
+            'status' => 'published', 'sort_order' => 10 + $k,
         ]);
+        foreach ($pp[4] as $i => $b) {
+            DB::insert('plan_benefits', ['plan_id' => $planId, 'text' => $b, 'sort_order' => $i]);
+        }
     }
 
     // -----------------------------------------------------------------
