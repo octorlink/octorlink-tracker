@@ -1,0 +1,35 @@
+# Atualizar o site para uma nova versão (migrações do banco)
+
+Use este passo a passo quando receber uma versão nova do código (ex.: da 1.x para a 2.0).
+As instalações novas já saem com o banco completo e não precisam disto.
+
+## Passo a passo
+
+1. **Backup**: Painel > Mais opções > **Backup e atualização** > **Baixar backup agora**.
+   Guarde o `.zip` (banco + imagens).
+2. **Envie os arquivos novos** para a hospedagem, substituindo os antigos, **exceto**:
+   - `config/config.php` (suas senhas do banco; nunca vai no repositório);
+   - `public/uploads/` (imagens enviadas pelo painel);
+   - `storage/` (lock de instalação, logs e backups).
+3. Abra **Backup e atualização** no painel. Se aparecer "atualização pendente", clique em
+   **Aplicar**. O sistema salva um backup de segurança antes e registra a atualização.
+   - Alternativa por SSH: `php bin/migrate.php`.
+4. Confira o site e o painel.
+
+## Migrações existentes
+
+| Arquivo | O que faz |
+|---|---|
+| `database/migrations/002_segunda_etapa.sql` | Campos novos em páginas (`robots_follow`, `focus_keyword`) e planos (`category`, `icon`, `button_text`, `contract_link`, `seo_title`, `meta_description`, preço mensal opcional para "sob consulta"); tabelas `posts` (blog), `leads` (formulário) e `migrations`; troca da URL de Eunápolis para `/rastreador-veicular-em-eunapolis/` com 301 da antiga. |
+
+Cada migração roda uma única vez (fica registrada na tabela `migrations`).
+
+## Restaurar um backup
+
+Painel > **Backup e atualização** > **Restaurar backup**: envie o `.zip` (ou `.sql`), digite sua
+senha e confirme. O conteúdo atual é substituído; antes disso o sistema salva automaticamente um
+backup de segurança em `storage/backups/` (as 10 cópias mais recentes ficam guardadas e podem ser
+baixadas na mesma tela). Se o backup for de uma versão anterior, as atualizações pendentes são
+aplicadas em seguida.
+
+Restaurar exige perfil de administrador e a senha do usuário logado.

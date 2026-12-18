@@ -1,6 +1,7 @@
 <?php
 $showFiber = setting('plans_show_fiber_price', '1') === '1';
-$emoji = App\Models\Plan::VEHICLE_EMOJI;
+// Nas páginas dos próprios planos o nome não vira link (evita link para a mesma página)
+$linkPlans = strpos((string) ($page['slug'] ?? ''), 'planos/') !== 0;
 $vehicle = in_array($planFilter, ['carro', 'moto', 'frota'], true) ? $planFilter : '';
 $tokens = App\Models\Plan::priceTokens();
 $fee = function ($v) {
@@ -9,7 +10,7 @@ $fee = function ($v) {
 };
 ?>
 <div class="divider" aria-hidden="true"><span></span></div>
-<section class="section" id="planos">
+<section class="section" id="planos" data-plans-section>
   <div class="container">
     <div class="section-head">
       <?php if (t('plans.kicker') !== ''): ?><p class="kicker"><?= e(t('plans.kicker')) ?></p><?php endif; ?>
@@ -29,9 +30,9 @@ $fee = function ($v) {
         <?php if ($p['image_id']): ?>
           <div class="plan-img"><?= media_img($p['image_id']) ?></div>
         <?php else: ?>
-          <span class="plan-emoji" aria-hidden="true"><?= $emoji[$p['vehicle_type']] ?? '📍' ?></span>
+          <span class="plan-emoji" aria-hidden="true"><?= e(App\Models\Plan::icon($p)) ?></span>
         <?php endif; ?>
-        <h3 class="plan-name"><?= e($p['name']) ?></h3>
+        <h3 class="plan-name"><?php if ($linkPlans): ?><a href="<?= e(App\Models\Plan::url($p)) ?>"><?= e($p['name']) ?></a><?php else: ?><?= e($p['name']) ?><?php endif; ?></h3>
         <?php if ($p['description']): ?><p class="plan-desc"><?= e($p['description']) ?></p><?php endif; ?>
         <?php if ($p['benefits']): ?>
         <ul class="plan-benefits">
@@ -57,7 +58,12 @@ $fee = function ($v) {
           <p class="plan-fiber"><?= icon('wifi') ?> <span><?= e(t('plans.fiber_label', 'Cliente fibra OctorLink')) ?>: <strong><?= e(money($p['price_fiber_client'])) ?>/mês</strong> · instalação <strong><?= e($fee($p['install_fee_fiber'])) ?></strong></span></p>
           <?php endif; ?>
           <?php if ($p['comodato_text'] !== ''): ?><p class="plan-meta"><?= e($p['comodato_text']) ?></p><?php endif; ?>
-          <a class="btn btn-primary btn-block" href="<?= e(wa_href('plano', $p['id'])) ?>" rel="nofollow" data-wa><?= icon('whatsapp') ?> <?= e(t('plans.button', 'Contratar pelo WhatsApp')) ?></a>
+          <?php $btnText = $p['button_text'] !== '' ? $p['button_text'] : t('plans.button', 'Contratar pelo WhatsApp'); ?>
+          <?php if ($p['contract_link'] !== ''): ?>
+          <a class="btn btn-primary btn-block" href="<?= e($p['contract_link']) ?>" target="_blank" rel="nofollow noopener" data-contract data-plan="<?= e($p['name']) ?>"><?= e($btnText) ?> <?= icon('arrow-right') ?></a>
+          <?php else: ?>
+          <a class="btn btn-primary btn-block" href="<?= e(wa_href('plano', $p['id'])) ?>" rel="nofollow" data-wa data-contract data-plan="<?= e($p['name']) ?>"><?= icon('whatsapp') ?> <?= e($btnText) ?></a>
+          <?php endif; ?>
         </div>
       </article>
       <?php endforeach; ?>

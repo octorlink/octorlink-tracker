@@ -36,6 +36,7 @@ return function () {
         'whatsapp_msg_frota'      => 'Olá! Quero uma proposta do OctorLink Tracker para a minha frota.',
         'whatsapp_msg_plan'       => 'Olá! Tenho interesse no plano {plano} do OctorLink Tracker.',
         'whatsapp_float_label'    => 'Fale no WhatsApp',
+        'lead_form_enabled'       => '1',
         'contact_phone'           => '(73) 98226-4379',
         'contact_email'           => 'contato@octorlink.com',
         'contact_address'         => '',
@@ -199,6 +200,7 @@ return function () {
             'name'               => $sp[0],
             'slug'               => $sp[1],
             'description'        => $sp[3],
+            'category'           => 'veiculos',
             'vehicle_type'       => $sp[2],
             'price_monthly'      => 60.00,
             'price_promo'        => null,
@@ -239,6 +241,7 @@ return function () {
     foreach ($extraPlans as $k => $pp) {
         $planId = DB::insert('plans', [
             'name' => $pp[0], 'slug' => $pp[1], 'description' => $pp[3], 'vehicle_type' => $pp[2],
+            'category' => in_array($pp[2], ['pessoas', 'infantil'], true) ? 'pessoas' : ($pp[2] === 'pets' ? 'pets' : ($pp[2] === 'objetos' ? 'objetos' : 'veiculos')),
             'price_monthly' => null, 'price_promo' => null, 'price_fiber_client' => null, 'install_fee' => null, 'install_fee_fiber' => null,
             'fiber_conditions' => '', 'comodato_text' => '', 'badge' => '', 'is_featured' => 0, 'whatsapp_message' => '',
             'status' => 'published', 'sort_order' => 10 + $k,
@@ -256,6 +259,8 @@ return function () {
     foreach ($pages as $p) {
         $pageIds[$p['slug']] = DB::insert('pages', $p);
     }
+    // Endereço antigo da página de Eunápolis (versão 1.x)
+    DB::insert('redirects', ['from_path' => '/rastreador-veicular/eunapolis/', 'to_url' => '/rastreador-veicular-em-eunapolis/', 'status_code' => 301, 'active' => 1]);
 
     // -----------------------------------------------------------------
     // Banner principal da página inicial

@@ -15,7 +15,7 @@ $favicon = media_url(setting('favicon_id')) ?: '/assets/img/icon-512.png';
 <meta name="robots" content="<?= e($seo['robots']) ?>">
 <?php if ($seo['canonical'] !== ''): ?><link rel="canonical" href="<?= e($seo['canonical']) ?>"><?php endif; ?>
 <?php if ($seo['og_title'] !== ''): ?>
-<meta property="og:type" content="website">
+<meta property="og:type" content="<?= e($seo['og_type'] ?? 'website') ?>">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="<?= e($siteName) ?>">
 <meta property="og:title" content="<?= e($seo['og_title']) ?>">
@@ -44,6 +44,9 @@ $favicon = media_url(setting('favicon_id')) ?: '/assets/img/icon-512.png';
 <?php endif; ?>
 </head>
 <body>
+<?php if (!empty($preview)): ?>
+<div class="preview-bar" role="status"><strong>Pré-visualização</strong> · <?= e($preview) ?> · esta página não é indexada e só aparece para quem está logado no painel.</div>
+<?php endif; ?>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <?php if (t('announce.badge') !== '' || t('announce.text') !== ''): ?>
 <div class="announce">
@@ -67,8 +70,19 @@ $favicon = media_url(setting('favicon_id')) ?: '/assets/img/icon-512.png';
           <li><a href="<?= e($href) ?>"<?= $currentPath === $href ? ' aria-current="page"' : '' ?>><?= e($m['menu_label'] ?: $m['title']) ?></a></li>
         <?php endforeach; ?>
         <li><a href="/#planos">Planos</a></li>
+        <?php if (App\Core\DB::value("SELECT 1 FROM posts WHERE status = 'published' AND (published_at IS NULL OR published_at <= NOW()) LIMIT 1")): ?>
+          <li><a href="/blog/"<?= strpos($currentPath, '/blog/') === 0 ? ' aria-current="page"' : '' ?>>Blog</a></li>
+        <?php endif; ?>
+        <?php foreach (nav_extra_links() as $xl): ?>
+          <li><a href="<?= e($xl[1]) ?>"<?= $xl[2] ? ' target="_blank" rel="noopener"' : '' ?>><?= e($xl[0]) ?></a></li>
+        <?php endforeach; ?>
       </ul>
+      <?php $quote = trim((string) setting('quote_link')); ?>
+      <?php if ($quote !== ''): ?>
+      <a class="btn btn-primary btn-sm" href="<?= e($quote) ?>"<?= preg_match('~^https?://~i', $quote) ? ' target="_blank" rel="noopener"' : '' ?>><?= e(t('header.cta', 'Orçamento')) ?></a>
+      <?php else: ?>
       <a class="btn btn-primary btn-sm" href="<?= e(wa_href('cabecalho')) ?>" rel="nofollow" data-wa><?= e(t('header.cta', 'Orçamento')) ?></a>
+      <?php endif; ?>
     </nav>
   </div>
 </header>
@@ -86,14 +100,16 @@ $favicon = media_url(setting('favicon_id')) ?: '/assets/img/icon-512.png';
     <?php
       // Links internos para SEO: páginas de serviço e páginas por cidade publicadas
       $footerPages = App\Core\DB::all("SELECT slug, title FROM pages WHERE status = 'published' AND template = 'landing' AND slug <> '' ORDER BY menu_order, title");
-      $servicePages = array_filter($footerPages, function ($fp) { return strpos($fp['slug'], '/') === false; });
-      $cityPages = array_filter($footerPages, function ($fp) { return strpos($fp['slug'], 'rastreador-veicular/') === 0; });
+      $isCity = function ($fp) { return strpos($fp['slug'], 'rastreador-veicular-em-') === 0 || strpos($fp['slug'], 'rastreador-veicular/') === 0; };
+      $cityPages = array_filter($footerPages, $isCity);
+      $servicePages = array_filter($footerPages, function ($fp) use ($isCity) { return !$isCity($fp) && strpos($fp['slug'], '/') === false; });
     ?>
     <div>
       <h2 class="footer-title">Serviços em Eunápolis</h2>
       <ul class="footer-links">
         <?php foreach ($servicePages as $fp): ?><li><a href="<?= e(page_url($fp['slug'])) ?>"><?= e($fp['title']) ?></a></li><?php endforeach; ?>
         <li><a href="/#planos">Planos do rastreador</a></li>
+        <?php if (App\Core\DB::value("SELECT 1 FROM posts WHERE status = 'published' AND (published_at IS NULL OR published_at <= NOW()) LIMIT 1")): ?><li><a href="/blog/">Blog</a></li><?php endif; ?>
       </ul>
     </div>
     <?php if ($cityPages): ?>
@@ -108,6 +124,8 @@ $favicon = media_url(setting('favicon_id')) ?: '/assets/img/icon-512.png';
       <h2 class="footer-title">Contato</h2>
       <ul class="footer-links">
         <li><a href="<?= e(wa_href('rodape')) ?>" rel="nofollow" data-wa>WhatsApp<?= setting('contact_phone') ? ': ' . e(setting('contact_phone')) : '' ?></a></li>
+        <?php if (setting('whatsapp_number_secondary')): ?><li><a href="<?= e(wa_href('rodape-secundario') . '&numero=2') ?>" rel="nofollow" data-wa>WhatsApp (<?= e(setting('whatsapp_secondary_label', 'atendimento')) ?>)</a></li><?php endif; ?>
+        <?php $ftel = preg_replace('/\D+/', '', (string) setting('contact_phone')); if (strlen($ftel) >= 10): ?><li><a href="tel:+<?= (strlen($ftel) <= 11 ? '55' : '') . e($ftel) ?>">Ligar: <?= e(setting('contact_phone')) ?></a></li><?php endif; ?>
         <?php if (setting('contact_email')): ?><li><a href="mailto:<?= e(setting('contact_email')) ?>"><?= e(setting('contact_email')) ?></a></li><?php endif; ?>
         <?php if (setting('contact_address')): ?><li><?= e(setting('contact_address')) ?></li><?php endif; ?>
         <?php if (setting('contact_city')): ?><li><?= e(setting('contact_city')) ?><?= setting('contact_state') ? ' - ' . e(setting('contact_state')) : '' ?></li><?php endif; ?>

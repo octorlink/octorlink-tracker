@@ -94,6 +94,8 @@ Entre em `https://octorlinktracker.com/admin` e revise:
 
 ## 7. Google Search Console e Analytics
 
+Guia completo, com os eventos de conversão e o Tag Manager: `docs/SEO-E-GOOGLE.md`.
+
 1. Em https://search.google.com/search-console adicione a propriedade `https://octorlinktracker.com`.
 2. Escolha verificação por "Tag HTML", copie só o valor do `content="..."` e cole em
    **Painel > SEO geral > Código de verificação**. Salve e clique em Verificar no Google.
@@ -116,8 +118,10 @@ location ~ \.php$ { include fastcgi_params; fastcgi_param SCRIPT_FILENAME $docum
 
 ## 9. Backup
 
-- **Banco**: exporte pelo phpMyAdmin ou agende o backup automático da hospedagem (diário).
-- **Arquivos**: faça backup da pasta `public/uploads/` (imagens enviadas) e de `config/config.php`.
+- **Pelo painel**: Mais opções > **Backup e atualização** > Baixar backup agora (`.zip` com banco e
+  imagens). Também é possível restaurar por lá (ver `docs/ATUALIZACAO.md`).
+- **Na hospedagem**: mantenha o backup automático diário, se disponível.
+- Guarde também uma cópia de `config/config.php` (fica fora do repositório).
 
 ## 10. Solução de problemas
 

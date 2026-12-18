@@ -6,11 +6,18 @@ $t = $r['toggle'] ?? null;
 ?>
 <div class="page-head">
   <a class="back-link" href="/admin/<?= e($key) ?>">← <?= e($r['title']) ?></a>
-  <?php if ($row && $key === 'paginas' && $row['status'] === 'published'): ?>
-    <a class="btn btn-ghost btn-sm" href="<?= e(page_url($row['slug'])) ?>" target="_blank" rel="noopener"><?= icon('eye') ?> Ver no site</a>
-  <?php elseif ($row && $key === 'planos' && $row['status'] === 'published'): ?>
-    <a class="btn btn-ghost btn-sm" href="/#plano-<?= e($row['slug']) ?>" target="_blank" rel="noopener"><?= icon('eye') ?> Ver no site</a>
+  <span class="page-head-actions">
+  <?php if ($row && !empty($r['preview'])): ?>
+    <a class="btn btn-ghost btn-sm" href="/admin/<?= e($key) ?>/<?= (int) $row['id'] ?>/visualizar" target="_blank" rel="noopener"><?= icon('eye') ?> Visualizar</a>
   <?php endif; ?>
+  <?php if ($row && $key === 'paginas' && $row['status'] === 'published'): ?>
+    <a class="btn btn-ghost btn-sm" href="<?= e(page_url($row['slug'])) ?>" target="_blank" rel="noopener"><?= icon('external') ?> Ver no site</a>
+  <?php elseif ($row && $key === 'planos' && $row['status'] === 'published'): ?>
+    <a class="btn btn-ghost btn-sm" href="<?= e(App\Models\Plan::url($row)) ?>" target="_blank" rel="noopener"><?= icon('external') ?> Ver no site</a>
+  <?php elseif ($row && $key === 'blog' && $row['status'] === 'published'): ?>
+    <a class="btn btn-ghost btn-sm" href="<?= e(page_url('blog/' . $row['slug'])) ?>" target="_blank" rel="noopener"><?= icon('external') ?> Ver no site</a>
+  <?php endif; ?>
+  </span>
 </div>
 
 <?php if ($errors): ?>
@@ -49,6 +56,9 @@ $t = $r['toggle'] ?? null;
       <button class="btn btn-primary btn-block" type="submit">Salvar</button>
       <button class="btn btn-block" type="submit" name="save_and_close" value="1">Salvar e voltar à lista</button>
       <p class="help">As alterações aparecem no site assim que você salvar.</p>
+      <?php if (!empty($r['preview'])): ?>
+      <p class="help">Para conferir antes de publicar: salve como <strong>rascunho/inativo</strong> e clique em <strong>Visualizar</strong>. A pré-visualização só abre para quem está logado e não é indexada.</p>
+      <?php endif; ?>
     </div>
   </aside>
 </form>

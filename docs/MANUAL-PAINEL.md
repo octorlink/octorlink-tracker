@@ -4,13 +4,34 @@ Endereço: `https://octorlinktracker.com/admin`
 
 Tudo o que você salvar no painel aparece no site **na hora**, sem precisar editar arquivos.
 
-## Início
+## Menu
 
-Resumo com planos publicados, cliques no WhatsApp (7 e 30 dias), gráfico diário, cliques por
-plano e por página, atalhos e últimas alterações. Avisos em amarelo indicam algo que precisa de
-atenção (por exemplo, WhatsApp sem número ou nenhum plano publicado).
+Menu principal: **Dashboard, Planos, Banners, Páginas, SEO, WhatsApp e links, Imagens, Perguntas
+frequentes, Blog e Configurações**. Em **Mais opções** ficam Contatos recebidos, Cliques no
+WhatsApp, Empresa e contato, Textos do site, Benefícios, Depoimentos, SEO geral,
+Redirecionamentos 301 e, para administradores, Usuários, Backup e atualização e Histórico.
+
+## Dashboard
+
+Planos (total, publicados e desativados), páginas publicadas e em rascunho, cliques no WhatsApp
+(7 e 30 dias), contatos do formulário (30 dias e aguardando retorno), artigos do blog, gráfico
+diário, cliques por plano e por página, atalhos e últimas alterações. Avisos em amarelo indicam
+algo que precisa de atenção (WhatsApp sem número, nenhum plano publicado, contatos novos,
+atualização do banco pendente).
+
+## Visualizar antes de publicar
+
+Planos, banners, páginas e artigos têm o botão **Visualizar** (no formulário e no ícone de olho da
+lista). Salve como rascunho/inativo e clique em Visualizar: a página abre exatamente como ficará no
+site, com uma faixa amarela de aviso, só para quem está logado e sem indexação no Google.
 
 ## Planos
+
+Cada plano publicado ganha uma **página própria** em `/planos/slug-do-plano/` (com SEO Title, Meta
+Description, Schema Product/Offer quando há preço e link no nome do card). Campos novos: categoria,
+ícone do card, URL (slug), texto do botão, **link de contratação** (vazio = WhatsApp com a mensagem
+do plano) e SEO da página do plano. Preço mensal vazio = **"Sob consulta"** no site. Ao mudar a URL
+do plano, o 301 do endereço antigo é criado automaticamente.
 
 Lista com imagem, nome, tipo de veículo, mensalidade, preço para cliente fibra, etiqueta e status.
 
@@ -102,6 +123,10 @@ Criar, editar, publicar e despublicar páginas.
 
 ## SEO
 
+A tela **SEO** lista páginas, planos e artigos com título, descrição, H1, palavra-chave e
+index/follow. Guia completo do Google (Search Console, GA4, eventos e Tag Manager) em
+`docs/SEO-E-GOOGLE.md`.
+
 - **SEO das páginas**: tabela com título, descrição, H1 e indexação de cada página, com alertas
   de tamanho. "Editar SEO" abre a página no bloco de SEO, com prévia de como aparece no Google.
 - Campos por página: SEO Title, Meta Description, URL, canonical, H1, descrição, indexação,
@@ -111,10 +136,16 @@ Criar, editar, publicar e despublicar páginas.
 - **Redirecionamentos 301**: endereço antigo → novo endereço.
 - `sitemap.xml` e `robots.txt` são gerados automaticamente.
 
-## WhatsApp
+## WhatsApp e links
 
-Número (com DDD) e mensagens: geral, carros, motos, frotas e padrão dos planos. Os links de teste
-abrem o WhatsApp com cada mensagem.
+Central de contatos usada por **todos** os botões do site:
+- WhatsApp principal (todos os botões), WhatsApp secundário opcional (aparece no rodapé, com nome
+  como "suporte") e texto do botão flutuante;
+- mensagens automáticas: geral, carros, motos, frotas e padrão dos planos (cada plano pode ter
+  mensagem e link de contratação próprios em Planos);
+- link do botão **Orçamento** do cabeçalho (vazio = WhatsApp), telefone (vira link de ligação),
+  e-mail, Instagram, Facebook e site institucional da OctorLink.
+Os links de teste abrem o WhatsApp com cada mensagem.
 
 ### Cliques no WhatsApp
 
@@ -122,9 +153,35 @@ Todo botão de WhatsApp passa por `/whatsapp`, que registra o clique (sem dados 
 conversa. O relatório mostra cliques por página, botão, plano, veículo, dispositivo e origem
 (campanha UTM ou site de origem), com filtro de datas e exportação CSV.
 
-## Contato
+## Empresa e contato
 
-Telefone, e-mail, endereço, horário, CNPJ e redes sociais (rodapé e dados para o Google).
+Nome da empresa, CNPJ, descrição institucional, endereço, cidade/UF, CEP, horário, links extras do
+menu (um por linha: `Texto | /endereco/`) e o formulário de contato (ligar/desligar e e-mail para
+aviso). **Endereço**: preencha só se houver atendimento no local; com endereço, o site passa a se
+apresentar ao Google como negócio local (LocalBusiness). O texto do rodapé fica em Textos do site.
+
+## Contatos recebidos
+
+Pedidos enviados pelo formulário "Quero ser contatado" (nome, telefone, e-mail, interesse,
+mensagem, página e campanha de origem). Marque como atendido, exclua ou exporte em CSV. O telefone
+abre direto no WhatsApp. O formulário tem proteção contra spam (campo oculto, tempo mínimo e limite
+de 5 envios por hora por conexão) e exige a autorização de contato (LGPD).
+
+## Blog
+
+Artigos com título (H1), URL, categoria, resumo, conteúdo com H2/H3, capa com ALT, autor, data de
+publicação e SEO próprio (title, description, palavra-chave, canonical, index/follow, Open Graph).
+Publicados aparecem em `/blog/`, entram no sitemap e o link "Blog" aparece no menu quando houver
+pelo menos um artigo. Mudar a URL cria 301. Temas sugeridos nas categorias: rastreamento veicular,
+segurança de veículos, motos, carros, frotas e GPS.
+
+## Backup e atualização (administradores)
+
+- **Baixar backup agora**: `.zip` com o banco completo e as imagens.
+- **Salvar cópia no servidor**: guarda em `storage/backups/` (fora da área pública; 10 mais recentes).
+- **Restaurar backup**: envia o `.zip`/`.sql`, pede sua senha e salva um backup de segurança antes.
+- **Atualização do banco**: depois de enviar uma versão nova do site, aplique aqui (ver
+  `docs/ATUALIZACAO.md`).
 
 ## Configurações (administradores)
 

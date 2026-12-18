@@ -54,6 +54,10 @@ $router = new Router();
 $router->get('/sitemap.xml', [$site, 'sitemap']);
 $router->get('/robots.txt', [$site, 'robots']);
 $router->get('/whatsapp', [$site, 'whatsapp']);
+$router->post('/contato/enviar', [$site, 'leadSubmit']);
+$router->get('/blog', [$site, 'blogIndex']);
+$router->get('/blog/{slug}', [$site, 'blogPost']);
+$router->get('/planos/{slug}', [$site, 'planPage']);
 if (!$router->dispatch($method, rtrim($path, '/') === '' ? '/' : $path)) {
     $site->page($path);
 }

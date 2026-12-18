@@ -3,10 +3,11 @@
 <?php endforeach; ?>
 
 <div class="stats">
-  <a class="stat" href="/admin/planos"><span class="stat-label">Planos publicados</span><span class="stat-value"><?= $stats['plans_active'] ?></span><span class="stat-foot">de <?= $stats['plans_total'] ?> cadastrados</span></a>
-  <a class="stat" href="/admin/cliques"><span class="stat-label">Cliques no WhatsApp (7 dias)</span><span class="stat-value"><?= $stats['clicks7'] ?></span><span class="stat-foot">Contatos iniciados pelo site</span></a>
-  <a class="stat" href="/admin/cliques"><span class="stat-label">Cliques no WhatsApp (30 dias)</span><span class="stat-value"><?= $stats['clicks30'] ?></span><span class="stat-foot">Ver relatório completo</span></a>
-  <a class="stat" href="/admin/paginas"><span class="stat-label">Páginas publicadas</span><span class="stat-value"><?= $stats['pages'] ?></span><span class="stat-foot"><?= $stats['banners'] ?> banner(s) ativo(s)</span></a>
+  <a class="stat" href="/admin/planos"><span class="stat-label">Planos</span><span class="stat-value"><?= $stats['plans_total'] ?></span><span class="stat-foot"><?= $stats['plans_active'] ?> publicado(s) · <?= $stats['plans_off'] ?> desativado(s)</span></a>
+  <a class="stat" href="/admin/paginas"><span class="stat-label">Páginas publicadas</span><span class="stat-value"><?= $stats['pages'] ?></span><span class="stat-foot"><?= $stats['pages_draft'] ?> em rascunho · <?= $stats['banners'] ?> banner(s) ativo(s)</span></a>
+  <a class="stat" href="/admin/cliques"><span class="stat-label">Cliques no WhatsApp (30 dias)</span><span class="stat-value"><?= $stats['clicks30'] ?></span><span class="stat-foot"><?= $stats['clicks7'] ?> nos últimos 7 dias</span></a>
+  <a class="stat" href="/admin/contatos"><span class="stat-label">Contatos pelo formulário (30 dias)</span><span class="stat-value"><?= $stats['leads30'] ?></span><span class="stat-foot"><?= $stats['leads_new'] ?> aguardando retorno</span></a>
+  <a class="stat" href="/admin/blog"><span class="stat-label">Artigos no blog</span><span class="stat-value"><?= $stats['posts'] ?></span><span class="stat-foot">publicados</span></a>
 </div>
 
 <section class="card">
@@ -32,9 +33,12 @@
       <a href="/admin/planos/novo"><?= icon('plus') ?> Novo plano</a>
       <a href="/admin/planos"><?= icon('tag') ?> Alterar preços</a>
       <a href="/admin/banners"><?= icon('layers') ?> Banners</a>
-      <a href="/admin/whatsapp"><?= icon('whatsapp') ?> WhatsApp</a>
+      <a href="/admin/whatsapp"><?= icon('whatsapp') ?> WhatsApp e links</a>
       <a href="/admin/paginas/novo"><?= icon('file') ?> Nova página</a>
       <a href="/admin/seo-paginas"><?= icon('search') ?> SEO</a>
+      <a href="/admin/blog/novo"><?= icon('book') ?> Novo artigo</a>
+      <a href="/admin/contatos"><?= icon('mail') ?> Contatos recebidos</a>
+      <a href="/admin/perguntas"><?= icon('help') ?> Perguntas frequentes</a>
     </div>
   </section>
   <section class="card">

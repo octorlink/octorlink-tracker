@@ -213,11 +213,13 @@
     var form = serp.closest('form');
     var get = function (n) { var el = form.querySelector('[name="' + n + '"]'); return el ? el.value.trim() : ''; };
     var upd = function () {
-      var title = get('seo_title') || (get('title') + serp.getAttribute('data-suffix'));
+      var title = get('seo_title') || ((get('title') || get('name')) + serp.getAttribute('data-suffix'));
       var slug = get('slug');
+      var prefix = serp.getAttribute('data-prefix') || '';
+      if (slug && prefix) slug = prefix.replace(/\/$/, '') + '/' + slug;
       $('.serp-url', serp).textContent = serp.getAttribute('data-base').replace(/^https?:\/\//, '') + (slug ? ' › ' + slug.split('/').join(' › ') : '');
       $('.serp-title', serp).textContent = title.length > 62 ? title.slice(0, 60) + '…' : title;
-      var d = get('meta_description') || get('intro');
+      var d = get('meta_description') || get('intro') || get('excerpt') || get('description');
       $('.serp-desc', serp).textContent = d.length > 160 ? d.slice(0, 158) + '…' : d;
     };
     form.addEventListener('input', upd); upd();
@@ -231,7 +233,7 @@
   // URL amigável: sugere a partir do nome (só em páginas novas) ----------------
   var slug = $('[data-slug]');
   if (slug && !slug.value && !slug.readOnly) {
-    var titleInput = slug.form.querySelector('[name="title"]');
+    var titleInput = slug.form.querySelector('[name="title"]') || slug.form.querySelector('[name="name"]');
     var touched = false;
     slug.addEventListener('input', function () { touched = true; });
     if (titleInput) titleInput.addEventListener('input', function () {

@@ -48,7 +48,8 @@ def plan_form(t, **kw):
          'image_id': '', 'price_monthly': '60,00', 'price_promo': '', 'promo_label': '', 'promo_until': '',
          'install_fee': '100,00', 'price_fiber_client': '50,00', 'install_fee_fiber': '0', 'fiber_conditions': '',
          'benefits[]': ['Benefício A', 'Benefício B'], 'comodato_text': 'Equipamento em comodato, conforme contrato.',
-         'badge': '', 'status': 'published', 'sort_order': '0', 'whatsapp_message': ''}
+         'badge': '', 'status': 'published', 'sort_order': '0', 'whatsapp_message': '',
+         'category': 'veiculos', 'icon': '', 'slug': '', 'button_text': '', 'contract_link': '', 'seo_title': '', 'meta_description': '', 'create_redirect': '1'}
     d.update(kw); return d
 
 def id_from_location(r):
@@ -105,7 +106,7 @@ s.post(BASE + f'/admin/planos/{pid}/status', data={'_csrf': t}, allow_redirects=
 check('Plano reativado volta ao site', 'Plano Moto Teste' in public('/').text)
 r = s.post(BASE + '/admin/planos/ordenar', data={'_csrf': t, 'ids[]': [str(pid), '1', '2']}, headers={'X-Requested-With': 'XMLHttpRequest'})
 home = public('/').text
-check('Nova ordem é aplicada no site', r.json().get('ok') and home.find('Plano Moto Teste') < home.find('plan-name">Carro</h3>'))
+check('Nova ordem é aplicada no site', r.json().get('ok') and home.find('Plano Moto Teste') < home.find('>Carro</a></h3>'))
 r = s.post(BASE + f'/admin/planos/{pid}/duplicar', data={'_csrf': t}, allow_redirects=False)
 dup = id_from_location(r)
 check('Duplicar cria cópia como rascunho (não aparece no site)', dup and 'Plano Moto Teste (cópia)' not in public('/').text)
@@ -122,7 +123,7 @@ def page_form(t, **kw):
          'intro': 'Introdução da página de teste.', 'body': '<h2>Seção</h2><p>Texto <strong>forte</strong></p><script>alert(1)</script><img src=x onerror="alert(2)">',
          'hero_image_id': '', 'template': 'landing', 'plan_filter': 'todos', 'show_plans': '1', 'show_faq': '1', 'status': 'published',
          'menu_label': '', 'menu_order': '9', 'seo_title': 'Rastreador Veicular em Porto Seguro | Teste', 'meta_description': 'Descrição SEO de teste para Porto Seguro.',
-         'canonical_url': '', 'robots_index': '1', 'in_sitemap': '1', 'schema_type': 'Service', 'og_title': 'OG Porto Seguro', 'og_description': 'OG desc', 'og_image_id': ''}
+         'canonical_url': '', 'robots_index': '1', 'robots_follow': '1', 'create_redirect': '1', 'focus_keyword': 'rastreador veicular em porto seguro', 'in_sitemap': '1', 'schema_type': 'Service', 'og_title': 'OG Porto Seguro', 'og_description': 'OG desc', 'og_image_id': ''}
     d.update(kw); return d
 t = token(s, '/admin/paginas/novo')
 r = s.post(BASE + '/admin/paginas/salvar', data=page_form(t), allow_redirects=False)
@@ -252,18 +253,161 @@ print('\n== 12. SEO técnico ==')
 robots = public('/robots.txt').text
 check('robots.txt bloqueia /admin/ e aponta sitemap', 'Disallow: /admin/' in robots and 'Sitemap:' in robots)
 sm = public('/sitemap.xml').text
-check('sitemap.xml lista as páginas obrigatórias', all(p in sm for p in ['/rastreador-veicular/', '/rastreador-veicular/eunapolis/', '/rastreador-para-carro/', '/rastreador-para-moto/', '/rastreamento-de-frotas/', '/como-funciona/']))
+check('sitemap.xml lista as páginas obrigatórias', all(p in sm for p in ['/rastreador-veicular/', '/rastreador-veicular-em-eunapolis/', '/rastreador-para-carro/', '/rastreador-para-moto/', '/rastreamento-de-frotas/', '/como-funciona/']))
 check('Política de privacidade fora do sitemap', 'politica-de-privacidade' not in sm)
-h = public('/rastreador-veicular/eunapolis/').text
+h = public('/rastreador-veicular-em-eunapolis/').text
 ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S).group(1))
 types = [g['@type'] for g in ld['@graph']]
-check('Schema.org: LocalBusiness, Service, FAQPage e Breadcrumb', all(x in types for x in ['LocalBusiness', 'Service', 'FAQPage', 'BreadcrumbList']), types)
+check('Schema.org: Organization (sem endereço cadastrado), Service, FAQPage e Breadcrumb', all(x in types for x in ['Organization', 'Service', 'FAQPage', 'BreadcrumbList']) and 'LocalBusiness' not in types, types)
 titles = set()
-for p in ['/', '/rastreador-veicular/', '/rastreador-veicular/eunapolis/', '/rastreador-para-carro/', '/rastreador-para-moto/', '/rastreamento-de-frotas/', '/como-funciona/']:
+for p in ['/', '/rastreador-veicular/', '/rastreador-veicular-em-eunapolis/', '/rastreador-para-carro/', '/rastreador-para-moto/', '/rastreamento-de-frotas/', '/como-funciona/']:
     titles.add(re.search(r'<title>(.*?)</title>', public(p).text).group(1))
 check('Cada página tem SEO Title próprio', len(titles) == 7)
 check('URL sem barra final redireciona (301)', public('/como-funciona').status_code == 301)
 check('Página inexistente retorna 404 com noindex', public('/nao-existe/').status_code == 404 and 'noindex' in public('/nao-existe/').text)
+
+# ======================================================================
+# Segunda etapa
+# ======================================================================
+s = new_session(); login(s)
+
+def ld_types(h):
+    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)
+    return [g['@type'] for g in json.loads(m.group(1))['@graph']] if m else []
+
+print('\n== 13. Página de cada plano ==')
+t = token(s, '/admin/planos/novo')
+r = s.post(BASE + '/admin/planos/salvar', data=plan_form(t, name='Plano Página Teste', vehicle_type='carro', price_monthly='55,00', button_text='Assinar agora', contract_link='https://octorlink.com/assinar', seo_title='Plano Página Teste | SEO', meta_description='Descrição do plano de teste.'), allow_redirects=False)
+pp = id_from_location(r)
+r = public('/planos/plano-pagina-teste/'); h = r.text
+check('Plano ganha página própria em /planos/slug/', r.status_code == 200 and pp)
+check('Página do plano: SEO Title e meta description do cadastro', '<title>Plano Página Teste | SEO</title>' in h and 'content="Descrição do plano de teste."' in h)
+check('Página do plano: H1 único e Schema Product com Offer', h.count('<h1') == 1 and 'Product' in ld_types(h) and '"price":"55.00"' in h, ld_types(h))
+check('Botão do plano usa texto e link de contratação próprios', 'href="https://octorlink.com/assinar"' in h and 'Assinar agora' in h)
+home = public('/').text
+check('Card do plano na home leva para a página do plano', 'href="/planos/plano-pagina-teste/">Plano Página Teste</a>' in home)
+check('Página do plano entra no sitemap', '/planos/plano-pagina-teste/' in public('/sitemap.xml').text)
+t = token(s, f'/admin/planos/{pp}')
+s.post(BASE + '/admin/planos/salvar', data=plan_form(t, id=str(pp), name='Plano Página Teste', slug='plano-pagina-nova', vehicle_type='carro', price_monthly='', price_fiber_client='', install_fee=''), allow_redirects=False)
+r = public('/planos/plano-pagina-teste/')
+check('Mudar a URL do plano cria 301', r.status_code == 301 and r.headers['Location'].endswith('/planos/plano-pagina-nova/'), (r.status_code, r.headers.get('Location')))
+h = public('/planos/plano-pagina-nova/').text
+check('Plano sem preço mostra "Sob consulta" e não publica Product sem oferta', 'Sob consulta' in h and 'Product' not in ld_types(h))
+check('Sem link próprio, o botão do plano abre o WhatsApp', f'/whatsapp?origem=plano&amp;plano={pp}' in h)
+s.post(BASE + f'/admin/planos/{pp}/status', data={'_csrf': t}, allow_redirects=False)
+check('Plano desativado: página do plano retorna 404', public('/planos/plano-pagina-nova/').status_code == 404)
+r = s.get(BASE + f'/admin/planos/{pp}/visualizar')
+check('Pré-visualização do plano inativo (logado) com noindex', r.status_code == 200 and 'Pré-visualização' in r.text and 'noindex' in r.text)
+check('Pré-visualização exige login', public(f'/admin/planos/{pp}/visualizar').status_code == 302)
+s.post(BASE + f'/admin/planos/{pp}/excluir', data={'_csrf': t}, allow_redirects=False)
+
+print('\n== 14. Blog ==')
+def post_form(t, **kw):
+    d = {'_csrf': t, 'id': '', 'title': 'Como funciona o rastreador GPS', 'slug': '', 'category': 'Tecnologia GPS',
+         'excerpt': 'Entenda como o rastreador GPS mostra a localização do veículo.', 'body': '<h2>O que é</h2><p>Texto do artigo.</p><script>x()</script>',
+         'cover_id': '', 'author_name': 'Equipe OctorLink', 'status': 'draft', 'published_at': '', 'seo_preview': '', 'focus_keyword': 'rastreador gps',
+         'seo_title': '', 'meta_description': '', 'canonical_url': '', 'robots_index': '1', 'robots_follow': '1', 'create_redirect': '1',
+         'og_title': '', 'og_description': '', 'og_image_id': ''}
+    d.update(kw); return d
+check('Sem artigos, o menu não mostra o Blog', 'href="/blog/"' not in public('/').text)
+t = token(s, '/admin/blog/novo')
+r = s.post(BASE + '/admin/blog/salvar', data=post_form(t), allow_redirects=False)
+bid = id_from_location(r)
+check('Artigo criado como rascunho', r.status_code == 302 and bid)
+check('Rascunho não aparece no site (404)', public('/blog/como-funciona-o-rastreador-gps/').status_code == 404)
+r = s.get(BASE + f'/admin/blog/{bid}/visualizar')
+check('Pré-visualização do rascunho funciona', r.status_code == 200 and 'Como funciona o rastreador GPS' in r.text and 'noindex' in r.text)
+s.post(BASE + '/admin/blog/salvar', data=post_form(t, id=str(bid), status='published'), allow_redirects=False)
+r = public('/blog/como-funciona-o-rastreador-gps/'); h = r.text
+check('Artigo publicado aparece com H1, BlogPosting e breadcrumb', r.status_code == 200 and '<h1 class="hero-title">Como funciona o rastreador GPS</h1>' in h and 'BlogPosting' in ld_types(h) and 'BreadcrumbList' in ld_types(h), ld_types(h))
+check('Conteúdo do artigo é higienizado', '<script>x()' not in h and '<h2>O que é</h2>' in h)
+check('Artigo aparece na lista do blog e no menu', 'Como funciona o rastreador GPS' in public('/blog/').text and 'href="/blog/"' in public('/').text)
+sm = public('/sitemap.xml').text
+check('Blog e artigo entram no sitemap', '/blog/como-funciona-o-rastreador-gps/' in sm and '/blog/</loc>' in sm)
+s.post(BASE + '/admin/blog/salvar', data=post_form(t, id=str(bid), status='published', slug='rastreador-gps', robots_follow=None, seo_title='Rastreador GPS: como funciona'), allow_redirects=False)
+r = public('/blog/como-funciona-o-rastreador-gps/')
+check('Mudar a URL do artigo cria 301', r.status_code == 301 and r.headers['Location'].endswith('/blog/rastreador-gps/'))
+h = public('/blog/rastreador-gps/').text
+check('SEO Title e nofollow do artigo aplicados', '<title>Rastreador GPS: como funciona</title>' in h and 'content="index, nofollow' in h)
+s.post(BASE + f'/admin/blog/{bid}/excluir', data={'_csrf': t}, allow_redirects=False)
+check('Artigo excluído some do site', public('/blog/rastreador-gps/').status_code == 404)
+
+print('\n== 15. Formulário de contato ==')
+import time
+def lead(**kw):
+    d = {'nome': 'Cliente Teste', 'telefone': '(73) 98888-7777', 'email': '', 'interesse': 'moto', 'mensagem': 'Quero saber mais',
+         'consentimento': '1', 't': str(int(time.time()) - 10), 'pagina': '/rastreador-para-moto/', 'website': ''}
+    d.update(kw); return requests.post(BASE + '/contato/enviar', data=d, headers=UA, allow_redirects=False)
+check('Formulário aparece nas páginas', 'action="/contato/enviar"' in public('/rastreador-para-moto/').text)
+r = lead()
+check('Envio válido volta para a página com confirmação', r.status_code == 303 and r.headers['Location'].endswith('/rastreador-para-moto/?contato=enviado#contato'))
+check('Confirmação aparece na página', 'Recebemos o seu contato' in public('/rastreador-para-moto/?contato=enviado').text)
+r = lead(nome='Sem consentimento', consentimento=None)
+check('Sem autorização de contato é recusado', 'contato=invalido' in r.headers['Location'])
+r = lead(nome='Robô', website='http://spam')
+r2 = lead(nome='Rápido demais', t=str(int(time.time())))
+leads = s.get(BASE + '/admin/contatos').text
+check('Contato salvo aparece no painel; spam e envio-relâmpago descartados', 'Cliente Teste' in leads and 'Robô' not in leads and 'Rápido demais' not in leads and 'Sem consentimento' not in leads)
+csv = s.get(BASE + '/admin/contatos?exportar=csv')
+check('Exportação CSV dos contatos', csv.headers.get('Content-Type', '').startswith('text/csv') and 'Cliente Teste' in csv.text)
+lid = int(re.search(r'/admin/contatos/(\d+)/status', leads).group(1))
+t = csrf_of(leads)
+s.post(BASE + f'/admin/contatos/{lid}/status', data={'_csrf': t}, allow_redirects=False)
+check('Marcar contato como atendido', 'Cliente Teste' in s.get(BASE + '/admin/contatos?status=atendido').text)
+for i in range(6): lead(nome=f'Limite {i}')
+check('Limite de envios por hora (anti-spam)', 'contato=limite' in lead(nome='Limite final').headers['Location'])
+for m in set(re.findall(r'/admin/contatos/(\d+)/excluir', s.get(BASE + '/admin/contatos').text)):
+    s.post(BASE + f'/admin/contatos/{m}/excluir', data={'_csrf': t}, allow_redirects=False)
+check('Contatos excluídos', 'Cliente Teste' not in s.get(BASE + '/admin/contatos').text)
+
+print('\n== 16. WhatsApp e links / empresa ==')
+wa = s.get(BASE + '/admin/whatsapp').text; t = csrf_of(wa)
+def val(name):
+    m = re.search(r'name="' + name + r'"[^>]*value="([^"]*)"', wa) or re.search(r'name="' + name + r'"[^>]*>([^<]*)</textarea>', wa)
+    return html.unescape(m.group(1)) if m else ''
+base_wa = {k: val(k) for k in ['whatsapp_number', 'whatsapp_float_label', 'whatsapp_msg_default', 'whatsapp_msg_carro', 'whatsapp_msg_moto', 'whatsapp_msg_frota', 'whatsapp_msg_plan', 'contact_phone', 'contact_email', 'instagram_url', 'facebook_url', 'octorlink_site_url', 'quote_link', 'whatsapp_number_secondary', 'whatsapp_secondary_label']}
+r = s.post(BASE + '/admin/whatsapp', data=dict(base_wa, _csrf=t, quote_link='javascript:alert(1)'), allow_redirects=False)
+check('Link inseguro no botão de orçamento é recusado', r.status_code == 200 and 'começando com /' in r.text)
+s.post(BASE + '/admin/whatsapp', data=dict(base_wa, _csrf=t, whatsapp_number_secondary='73 3281-0000', whatsapp_secondary_label='suporte', quote_link='/rastreamento-de-frotas/', contact_phone='(73) 98226-4379'), allow_redirects=False)
+home = public('/').text
+check('Botão "Orçamento" usa o link configurado', 'class="btn btn-primary btn-sm" href="/rastreamento-de-frotas/"' in home)
+check('WhatsApp secundário aparece no rodapé', 'WhatsApp (suporte)' in home)
+r = public('/whatsapp?origem=rodape-secundario&numero=2&pagina=/')
+check('Link do WhatsApp secundário usa o segundo número', r.headers['Location'].startswith('https://wa.me/557332810000'), r.headers.get('Location'))
+check('Telefone vira link de ligação (tel:)', 'href="tel:+5573982264379"' in home)
+s.post(BASE + '/admin/whatsapp', data=dict(base_wa, _csrf=t), allow_redirects=False)
+ct = s.get(BASE + '/admin/contato').text; t = csrf_of(ct)
+s.post(BASE + '/admin/contato', data={'_csrf': t, 'company_name': 'OctorLink', 'nav_extra_links': 'Internet fibra | https://octorlink.com\nRuim | javascript:alert(1)', 'lead_form_enabled': '1', 'contact_city': 'Eunápolis', 'contact_state': 'BA'}, allow_redirects=False)
+home = public('/').text
+check('Link extra do menu aparece (e link inseguro é ignorado)', 'href="https://octorlink.com" target="_blank" rel="noopener">Internet fibra</a>' in home and 'javascript:alert' not in home)
+s.post(BASE + '/admin/contato', data={'_csrf': t, 'company_name': 'OctorLink', 'nav_extra_links': '', 'contact_address': 'Rua Teste, 100', 'contact_city': 'Eunápolis', 'contact_state': 'BA'}, allow_redirects=False)
+h = public('/').text
+check('Com endereço cadastrado, Schema vira LocalBusiness; formulário pode ser desligado', 'LocalBusiness' in ld_types(h) and 'action="/contato/enviar"' not in h)
+s.post(BASE + '/admin/contato', data={'_csrf': t, 'company_name': 'OctorLink', 'lead_form_enabled': '1', 'contact_city': 'Eunápolis', 'contact_state': 'BA'}, allow_redirects=False)
+
+print('\n== 17. Backup, restauração e atualização ==')
+bk = s.get(BASE + '/admin/backup').text; t = csrf_of(bk)
+check('Banco sem atualização pendente', 'Banco atualizado' in bk)
+r = s.post(BASE + '/admin/backup/baixar', data={'_csrf': t})
+import zipfile
+z = zipfile.ZipFile(io.BytesIO(r.content)) if r.headers.get('Content-Type') == 'application/zip' else None
+check('Backup .zip contém database.sql e imagens', z is not None and 'database.sql' in z.namelist() and any(n.startswith('uploads/') for n in z.namelist()))
+backup_bytes = r.content
+# Altera algo depois do backup, para conferir que a restauração volta ao estado salvo
+t2 = token(s, '/admin/perguntas/novo')
+s.post(BASE + '/admin/perguntas/salvar', data={'_csrf': t2, 'id': '', 'question': 'Pergunta depois do backup?', 'answer': 'x', 'page_id': '', 'active': '1', 'sort_order': '99'}, allow_redirects=False)
+r = s.post(BASE + '/admin/backup/restaurar', data={'_csrf': t, 'password': 'errada', 'confirmar': '1'}, files={'arquivo': ('b.zip', backup_bytes, 'application/zip')}, allow_redirects=True)
+check('Restauração com senha errada é recusada', 'Senha incorreta' in r.text and 'Pergunta depois do backup?' in public('/').text)
+r = s.post(BASE + '/admin/backup/restaurar', data={'_csrf': t, 'password': 'qualquer', 'confirmar': '1'}, files={'arquivo': ('x.zip', b'nao e zip', 'application/zip')}, allow_redirects=True)
+r = s.post(BASE + '/admin/backup/restaurar', data={'_csrf': csrf_of(r.text) or t, 'password': PASSWORD, 'confirmar': '1'}, files={'arquivo': ('b.zip', backup_bytes, 'application/zip')}, allow_redirects=True)
+check('Restauração com senha correta volta ao estado do backup', 'Backup restaurado' in r.text and 'Pergunta depois do backup?' not in public('/').text, re.findall(r'alert-\w+"[^>]*>([^<]+)', r.text))
+check('Backup de segurança automático salvo antes de restaurar', 'antes-da-restauracao' in s.get(BASE + '/admin/backup').text)
+check('Backup exige login', requests.post(BASE + '/admin/backup/baixar', headers=UA, allow_redirects=False).status_code == 302)
+
+print('\n== 18. Desempenho e cabeçalhos ==')
+r = public('/assets/css/site.css')
+check('CSS servido', r.status_code == 200)
+check('Imagens com lazy loading e dimensões', 'loading="lazy"' in public('/').text)
 
 ok = sum(1 for _, c in results if c)
 print(f'\nResultado: {ok}/{len(results)} verificações passaram.')

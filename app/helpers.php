@@ -233,9 +233,9 @@ function media_img($id, $class = '', $lazy = true, $altOverride = null)
 }
 
 /** Número do WhatsApp só com dígitos e com DDI 55. */
-function whatsapp_number()
+function whatsapp_number($secondary = false)
 {
-    $n = preg_replace('/\D+/', '', (string) setting('whatsapp_number', ''));
+    $n = preg_replace('/\D+/', '', (string) setting($secondary ? 'whatsapp_number_secondary' : 'whatsapp_number', ''));
     if ($n !== '' && strlen($n) <= 11) {
         $n = '55' . $n;
     }
@@ -389,4 +389,29 @@ function hl($text, $auto = false)
 function plain($text)
 {
     return str_replace('*', '', fill((string) $text));
+}
+
+/**
+ * Links extras do menu, cadastrados em Configurações > Empresa ("Texto | /endereco", um por linha).
+ * Retorna [texto, endereço, externo?]. Só aceita endereços internos ou https.
+ */
+function nav_extra_links()
+{
+    $out = [];
+    foreach (preg_split('/\R/', (string) setting('nav_extra_links')) as $line) {
+        $parts = array_map('trim', explode('|', $line, 2));
+        if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {
+            continue;
+        }
+        $url = $parts[1];
+        $external = (bool) preg_match('~^https?://~i', $url);
+        if (!$external && $url[0] !== '/') {
+            continue;
+        }
+        if (strpos($url, '//') === 0) {
+            continue;
+        }
+        $out[] = [mb_substr($parts[0], 0, 40), $url, $external];
+    }
+    return array_slice($out, 0, 6);
 }

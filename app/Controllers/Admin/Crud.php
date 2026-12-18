@@ -50,7 +50,8 @@ class Crud
     public function index($key)
     {
         $r = $this->get($key);
-        $rows = DB::all('SELECT * FROM `' . $r['table'] . '` ORDER BY `' . $r['order'] . '` ASC, id ASC');
+        $dir = ($r['order_dir'] ?? 'ASC') === 'DESC' ? 'DESC' : 'ASC';
+        $rows = DB::all('SELECT * FROM `' . $r['table'] . '` ORDER BY `' . $r['order'] . '` ' . $dir . ', id ' . $dir);
         $pages = Page::forSelect();
         View::render('admin/crud/index', ['r' => $r, 'rows' => $rows, 'pages' => $pages, 'title' => $r['title']], 'admin/layout');
     }
@@ -349,7 +350,8 @@ class Crud
         $id = $existing ? (int) $existing['id'] : 0;
 
         if ($key === 'planos') {
-            $data['slug'] = Plan::uniqueSlug($data['name'], $id);
+            $wanted = str_replace('/', '-', slugify($data['slug'] !== '' ? $data['slug'] : $data['name']));
+            $data['slug'] = $values['slug'] = Plan::uniqueSlug($wanted !== '' ? $wanted : $data['name'], $id);
             if ($data['price_promo'] !== null && $data['price_monthly'] !== null && $data['price_promo'] >= $data['price_monthly']) {
                 $errors['price_promo'] = 'O preço promocional deve ser menor que o preço mensal.';
             }
@@ -371,6 +373,26 @@ class Crud
             $values['slug'] = $slug;
             if ($isHome) {
                 $data['status'] = 'published';
+            }
+            if ($data['canonical_url'] !== '' && !preg_match('~^https?://~i', $data['canonical_url'])) {
+                $errors['canonical_url'] = 'A URL canonical deve ser completa, começando com https://';
+            }
+        }
+
+        if ($key === 'blog') {
+            $wanted = str_replace('/', '-', slugify($data['slug'] !== '' ? $data['slug'] : $data['title'])) ?: 'artigo';
+            $slug = $wanted;
+            $n = 2;
+            while (DB::value('SELECT id FROM posts WHERE slug = ? AND id <> ?', [$slug, $id])) {
+                $slug = $wanted . '-' . $n++;
+            }
+            $data['slug'] = $values['slug'] = $slug;
+            if ($data['status'] === 'published' && empty($data['published_at'])) {
+                $data['published_at'] = $values['published_at'] = date('Y-m-d H:i:s');
+            } elseif (!empty($data['published_at']) && strlen($data['published_at']) === 10) {
+                // mantém o horário original se a data não mudou
+                $old = $existing['published_at'] ?? '';
+                $data['published_at'] = $values['published_at'] = ($old && substr($old, 0, 10) === $data['published_at']) ? $old : $data['published_at'] . ' 09:00:00';
             }
             if ($data['canonical_url'] !== '' && !preg_match('~^https?://~i', $data['canonical_url'])) {
                 $errors['canonical_url'] = 'A URL canonical deve ser completa, começando com https://';
@@ -443,15 +465,28 @@ class Crud
         if ($key === 'paginas') {
             DB::exec('DELETE FROM redirects WHERE from_path IN (?, ?)', [page_url($values['slug']), rtrim(page_url($values['slug']), '/')]);
         }
-        // Mudou o endereço de uma página publicada: cria redirecionamento 301 automático
-        if ($key === 'paginas' && $existing && $existing['slug'] !== $values['slug'] && $existing['status'] === 'published' && $existing['slug'] !== '') {
-            $from = page_url($existing['slug']);
-            if (!DB::value('SELECT id FROM redirects WHERE from_path = ?', [$from])) {
-                DB::insert('redirects', ['from_path' => $from, 'to_url' => page_url($values['slug']), 'status_code' => 301, 'active' => 1]);
+        // Mudou o endereço de algo publicado: cria (se marcado) redirecionamento 301 do endereço antigo
+        $prefixes = ['paginas' => '', 'planos' => 'planos/', 'blog' => 'blog/'];
+        if (isset($prefixes[$key]) && $existing && $existing['slug'] !== $values['slug'] && $existing['status'] === 'published'
+            && !($key === 'paginas' && $existing['slug'] === '')) {
+            $from = page_url($prefixes[$key] . $existing['slug']);
+            $to = page_url($prefixes[$key] . $values['slug']);
+            if (!empty($values['create_redirect'])) {
+                if (!DB::value('SELECT id FROM redirects WHERE from_path = ?', [$from])) {
+                    DB::insert('redirects', ['from_path' => $from, 'to_url' => $to, 'status_code' => 301, 'active' => 1]);
+                } else {
+                    DB::exec('UPDATE redirects SET to_url = ?, active = 1 WHERE from_path = ?', [$to, $from]);
+                }
+                // redirecionamentos que apontavam para o endereço antigo passam a apontar para o novo
+                DB::exec('UPDATE redirects SET to_url = ? WHERE to_url = ?', [$to, $from]);
+                flash('info', 'O endereço mudou: criamos um redirecionamento 301 de ' . $from . ' para ' . $to . '.');
             } else {
-                DB::exec('UPDATE redirects SET to_url = ?, active = 1 WHERE from_path = ?', [page_url($values['slug']), $from]);
+                flash('info', 'O endereço mudou de ' . $from . ' para ' . $to . ' sem redirecionamento. Links antigos vão dar erro 404.');
             }
-            flash('info', 'O endereço mudou: criamos um redirecionamento 301 de ' . $from . ' para ' . page_url($values['slug']) . '.');
+        }
+        if ($key === 'planos' || $key === 'blog') {
+            $p = $key === 'planos' ? 'planos/' : 'blog/';
+            DB::exec('DELETE FROM redirects WHERE from_path IN (?, ?)', [page_url($p . $values['slug']), rtrim(page_url($p . $values['slug']), '/')]);
         }
     }
 }

@@ -30,8 +30,8 @@
     <form method="post" class="form" autocomplete="off">
       <label>Chave de instalação (valor de <code>app_key</code> no config.php)
         <input type="password" name="install_key" required></label>
-      <label>Seu nome <input type="text" name="name" value="<?= e($data['name']) ?>" required></label>
-      <label>E-mail <input type="email" name="email" value="<?= e($data['email']) ?>" required></label>
+      <label>Seu nome <input type="text" name="name" value="<?= e($data['name'] ?? '') ?>" required></label>
+      <label>E-mail <input type="email" name="email" value="<?= e($data['email'] ?? '') ?>" required></label>
       <label>Senha (mínimo 10 caracteres, com letras e números) <input type="password" name="password" required minlength="10"></label>
       <label>Confirme a senha <input type="password" name="password_confirm" required minlength="10"></label>
       <button class="btn btn-primary btn-block" type="submit">Instalar</button>

@@ -15,6 +15,14 @@ class Plan
         'pessoas' => 'Pessoas (idosos)', 'infantil' => 'Infantil', 'pets' => 'Pets', 'objetos' => 'Objetos',
     ];
 
+    /** Categorias (agrupamento editorial e dados estruturados). */
+    const CATEGORIES = ['veiculos' => 'Veículos', 'pessoas' => 'Pessoas', 'pets' => 'Pets', 'objetos' => 'Objetos'];
+
+    /** Ícones disponíveis para os cards (emoji). */
+    const ICON_CHOICES = ['' => 'Automático (pelo tipo)', '🚗' => '🚗 Carro', '🏍️' => '🏍️ Moto', '🚚' => '🚚 Furgão', '🚛' => '🚛 Caminhão',
+        '🚲' => '🚲 Bicicleta', '🛵' => '🛵 Scooter', '🚜' => '🚜 Trator', '🚤' => '🚤 Barco', '🧓' => '🧓 Pessoa idosa', '🧒' => '🧒 Criança',
+        '🐶' => '🐶 Pet', '🎒' => '🎒 Objeto', '📦' => '📦 Carga', '📍' => '📍 Localização', '🛡️' => '🛡️ Proteção', '⭐' => '⭐ Destaque'];
+
     /** Ícone (emoji) de cada categoria nos cards de planos. */
     const VEHICLE_EMOJI = [
         'todos' => '📍', 'carro' => '🚗', 'moto' => '🏍️', 'frota' => '🚚', 'linha-pesada' => '🚛', 'bike-eletrica' => '🚲',
@@ -110,6 +118,24 @@ class Plan
             ];
         }
         return $tokens;
+    }
+
+    /** Endereço da página do plano. */
+    public static function url(array $p, $absolute = false)
+    {
+        return page_url('planos/' . $p['slug'], $absolute);
+    }
+
+    /** Emoji exibido no card. */
+    public static function icon(array $p)
+    {
+        return ($p['icon'] ?? '') !== '' ? $p['icon'] : (self::VEHICLE_EMOJI[$p['vehicle_type']] ?? '📍');
+    }
+
+    public static function findPublishedBySlug($slug)
+    {
+        $p = DB::one("SELECT * FROM plans WHERE slug = ? AND status = 'published'", [$slug]);
+        return $p ? self::attachBenefits([$p])[0] : null;
     }
 
     public static function uniqueSlug($name, $ignoreId = 0)

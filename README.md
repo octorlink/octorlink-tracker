@@ -16,6 +16,8 @@ sem mexer em código.
 | [docs/INSTALACAO.md](docs/INSTALACAO.md) | Requisitos, publicação na hospedagem, banco, DNS, HTTPS, Search Console |
 | [docs/MANUAL-PAINEL.md](docs/MANUAL-PAINEL.md) | Como usar cada seção do painel (planos, banners, SEO, WhatsApp...) |
 | [docs/ARQUITETURA.md](docs/ARQUITETURA.md) | Estrutura de pastas, banco de dados, fluxo das requisições e segurança |
+| [docs/SEO-E-GOOGLE.md](docs/SEO-E-GOOGLE.md) | SEO técnico, Schema.org, Search Console, GA4, eventos de conversão e Tag Manager |
+| [docs/ATUALIZACAO.md](docs/ATUALIZACAO.md) | Atualizar para uma nova versão (migrações), backup e restauração |
 
 ## Estrutura resumida
 

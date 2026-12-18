@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS media (
 -- Páginas (conteúdo + SEO) --------------------------------------------
 CREATE TABLE IF NOT EXISTS pages (
   id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  slug              VARCHAR(190) NOT NULL UNIQUE,   -- '' = página inicial; ex.: rastreador-veicular/eunapolis
+  slug              VARCHAR(190) NOT NULL UNIQUE,   -- '' = página inicial; ex.: rastreador-veicular-em-eunapolis
   title             VARCHAR(190) NOT NULL,          -- nome interno / menu / breadcrumb
   menu_label        VARCHAR(80)  NOT NULL DEFAULT '',
   show_in_menu      TINYINT(1)   NOT NULL DEFAULT 0,
@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS pages (
   intro             TEXT         NULL,              -- descrição/subtítulo da página
   body              MEDIUMTEXT   NULL,              -- conteúdo rico (HTML higienizado)
   template          VARCHAR(30)  NOT NULL DEFAULT 'landing', -- home | landing | simple
-  plan_filter       VARCHAR(20)  NOT NULL DEFAULT 'todos',   -- carro | moto | frota | todos
+  plan_filter       VARCHAR(20)  NOT NULL DEFAULT 'todos',   -- ver Plan::VEHICLE_TYPES
   show_plans        TINYINT(1)   NOT NULL DEFAULT 1,
   show_features     TINYINT(1)   NOT NULL DEFAULT 1,
   show_app          TINYINT(1)   NOT NULL DEFAULT 0,
@@ -71,7 +71,9 @@ CREATE TABLE IF NOT EXISTS pages (
   seo_title         VARCHAR(190) NOT NULL DEFAULT '',
   meta_description  VARCHAR(320) NOT NULL DEFAULT '',
   canonical_url     VARCHAR(255) NOT NULL DEFAULT '',     -- vazio = automático
-  robots_index      TINYINT(1)   NOT NULL DEFAULT 1,      -- 1 = index,follow
+  robots_index      TINYINT(1)   NOT NULL DEFAULT 1,      -- 1 = index
+  robots_follow     TINYINT(1)   NOT NULL DEFAULT 1,      -- 1 = follow
+  focus_keyword     VARCHAR(120) NOT NULL DEFAULT '',     -- palavra-chave principal (uso editorial)
   in_sitemap        TINYINT(1)   NOT NULL DEFAULT 1,
   og_title          VARCHAR(190) NOT NULL DEFAULT '',
   og_description    VARCHAR(320) NOT NULL DEFAULT '',
@@ -88,7 +90,9 @@ CREATE TABLE IF NOT EXISTS plans (
   name                   VARCHAR(120)  NOT NULL,
   slug                   VARCHAR(140)  NOT NULL UNIQUE,
   description            TEXT          NULL,
+  category               VARCHAR(30)   NOT NULL DEFAULT 'veiculos', -- ver Plan::CATEGORIES
   vehicle_type           VARCHAR(20)   NOT NULL DEFAULT 'todos', -- ver Plan::VEHICLE_TYPES
+  icon                   VARCHAR(16)   NOT NULL DEFAULT '',        -- emoji do card (vazio = automático)
   price_monthly          DECIMAL(10,2) NULL,                     -- cliente sem internet OctorLink (vazio = sob consulta)
   price_promo            DECIMAL(10,2) NULL,                     -- opcional
   promo_label            VARCHAR(80)   NOT NULL DEFAULT '',
@@ -102,6 +106,10 @@ CREATE TABLE IF NOT EXISTS plans (
   badge                  VARCHAR(60)   NOT NULL DEFAULT '',      -- ex.: Mais contratado
   is_featured            TINYINT(1)    NOT NULL DEFAULT 0,
   whatsapp_message       VARCHAR(500)  NOT NULL DEFAULT '',
+  button_text            VARCHAR(80)   NOT NULL DEFAULT '',        -- vazio = texto padrão
+  contract_link          VARCHAR(255)  NOT NULL DEFAULT '',        -- vazio = WhatsApp
+  seo_title              VARCHAR(190)  NOT NULL DEFAULT '',
+  meta_description       VARCHAR(320)  NOT NULL DEFAULT '',
   status                 VARCHAR(20)   NOT NULL DEFAULT 'published', -- published | draft | inactive
   sort_order             INT           NOT NULL DEFAULT 0,
   created_at             DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -198,7 +206,7 @@ CREATE TABLE IF NOT EXISTS settings (
 CREATE TABLE IF NOT EXISTS redirects (
   id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   from_path   VARCHAR(255) NOT NULL UNIQUE,  -- ex.: /rastreador-eunapolis/
-  to_url      VARCHAR(255) NOT NULL,         -- ex.: /rastreador-veicular/eunapolis/
+  to_url      VARCHAR(255) NOT NULL,         -- ex.: /rastreador-veicular-em-eunapolis/
   status_code SMALLINT     NOT NULL DEFAULT 301,
   active      TINYINT(1)   NOT NULL DEFAULT 1,
   hits        INT UNSIGNED NOT NULL DEFAULT 0,
@@ -233,4 +241,61 @@ CREATE TABLE IF NOT EXISTS audit_log (
   summary    VARCHAR(255) NOT NULL DEFAULT '',
   created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_time (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Blog
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS posts (
+  id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  title             VARCHAR(190) NOT NULL,
+  slug              VARCHAR(190) NOT NULL UNIQUE,
+  category          VARCHAR(80)  NOT NULL DEFAULT '',
+  excerpt           TEXT         NULL,
+  body              MEDIUMTEXT   NULL,
+  cover_id          INT UNSIGNED NULL,
+  author_name       VARCHAR(120) NOT NULL DEFAULT '',
+  status            VARCHAR(20)  NOT NULL DEFAULT 'draft',  -- published | draft
+  published_at      DATETIME     NULL,
+  seo_title         VARCHAR(190) NOT NULL DEFAULT '',
+  meta_description  VARCHAR(320) NOT NULL DEFAULT '',
+  focus_keyword     VARCHAR(120) NOT NULL DEFAULT '',
+  canonical_url     VARCHAR(255) NOT NULL DEFAULT '',
+  robots_index      TINYINT(1)   NOT NULL DEFAULT 1,
+  robots_follow     TINYINT(1)   NOT NULL DEFAULT 1,
+  og_title          VARCHAR(190) NOT NULL DEFAULT '',
+  og_description    VARCHAR(320) NOT NULL DEFAULT '',
+  og_image_id       INT UNSIGNED NULL,
+  created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at        DATETIME     NULL,
+  INDEX idx_post_status (status, published_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Contatos enviados pelo formulário do site
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS leads (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name          VARCHAR(120) NOT NULL,
+  phone         VARCHAR(40)  NOT NULL,
+  email         VARCHAR(190) NOT NULL DEFAULT '',
+  interest      VARCHAR(60)  NOT NULL DEFAULT '',
+  message       TEXT         NULL,
+  page_path     VARCHAR(255) NOT NULL DEFAULT '',
+  utm_source    VARCHAR(100) NOT NULL DEFAULT '',
+  utm_medium    VARCHAR(100) NOT NULL DEFAULT '',
+  utm_campaign  VARCHAR(100) NOT NULL DEFAULT '',
+  ip_hash       CHAR(64)     NOT NULL DEFAULT '',
+  status        VARCHAR(20)  NOT NULL DEFAULT 'novo',   -- novo | atendido
+  consent       TINYINT(1)   NOT NULL DEFAULT 0,
+  created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_lead_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Controle de atualizações do banco (ver database/migrations)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS migrations (
+  name        VARCHAR(190) NOT NULL PRIMARY KEY,
+  applied_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -5,15 +5,20 @@
 <form method="post" action="/admin/<?= e($key) ?>" enctype="multipart/form-data" class="form form-cols" data-dirty-check>
   <?= csrf_field() ?>
   <div class="form-main">
+    <?php $sections = $group['sections'] ?? ['' => array_keys($group['fields'])]; ?>
+    <?php foreach ($sections as $secTitle => $secFields): ?>
     <section class="card form-section">
+      <?php if ($secTitle !== ''): ?><h2 class="card-title"><?= e($secTitle) ?></h2><?php endif; ?>
       <div class="fields fields-2">
-        <?php $pages = []; foreach ($group['fields'] as $name => $f):
+        <?php $pages = []; foreach ($secFields as $name): $f = $group['fields'][$name];
+          if ($f['type'] === 'link') { $f['type'] = 'text'; }
           $value = $values[$name] ?? ''; $error = $errors[$name] ?? null;
           $wide = in_array($f['type'], ['textarea', 'image'], true) ? ' wide' : ''; ?>
           <div class="field-wrap<?= $wide ?>"><?php include __DIR__ . '/_field.php'; ?></div>
         <?php endforeach; ?>
       </div>
     </section>
+    <?php endforeach; ?>
     <?php if ($key === 'whatsapp'): ?>
     <section class="card">
       <h2 class="card-title">Teste os links</h2>

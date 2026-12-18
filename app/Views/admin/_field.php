@@ -19,7 +19,7 @@ $wrapClass = 'field field-' . $type . ($error ? ' has-error' : '');
   </label>
 <?php elseif ($type === 'seo_preview'): ?>
   <span class="label"><?= e($f['label']) ?></span>
-  <div class="serp" data-serp data-base="<?= e(base_url()) ?>" data-suffix="<?= e(setting('title_suffix', ' | OctorLink Tracker')) ?>">
+  <div class="serp" data-serp data-base="<?= e(base_url()) ?>" data-prefix="<?= e($f['prefix'] ?? '') ?>" data-suffix="<?= e(setting('title_suffix', ' | OctorLink Tracker')) ?>">
     <span class="serp-url"></span>
     <span class="serp-title"></span>
     <span class="serp-desc"></span>
@@ -55,7 +55,7 @@ $wrapClass = 'field field-' . $type . ($error ? ' has-error' : '');
     <input id="<?= e($id) ?>" type="number" name="<?= e($inputName) ?>" value="<?= e((int) $value) ?>" step="1">
 
   <?php elseif ($type === 'date'): ?>
-    <input id="<?= e($id) ?>" type="date" name="<?= e($inputName) ?>" value="<?= e($value) ?>">
+    <input id="<?= e($id) ?>" type="date" name="<?= e($inputName) ?>" value="<?= e(substr((string) $value, 0, 10)) ?>">
 
   <?php elseif ($type === 'select' || $type === 'icon'): ?>
     <select id="<?= e($id) ?>" name="<?= e($inputName) ?>"<?= $type === 'icon' ? ' data-icon-select' : '' ?>>
@@ -100,7 +100,7 @@ $wrapClass = 'field field-' . $type . ($error ? ' has-error' : '');
     <input id="<?= e($id) ?>" type="password" name="<?= e($inputName) ?>" autocomplete="new-password" minlength="10">
 
   <?php elseif ($type === 'slug'): ?>
-    <div class="input-prefix input-slug"><span><?= e(preg_replace('~^https?://~', '', base_url())) ?>/</span>
+    <div class="input-prefix input-slug"><span><?= e(preg_replace('~^https?://~', '', base_url())) ?>/<?= e($f['prefix'] ?? '') ?></span>
       <input id="<?= e($id) ?>" type="text" name="<?= e($inputName) ?>" value="<?= e($value) ?>" data-slug<?= $value === '' && isset($row) && $row ? ' readonly' : '' ?>>
       <span>/</span>
     </div>

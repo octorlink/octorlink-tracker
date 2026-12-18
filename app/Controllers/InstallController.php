@@ -87,6 +87,7 @@ class InstallController
                 'name' => $name, 'email' => $email, 'password_hash' => Auth::hash($password), 'role' => 'admin', 'active' => 1,
             ]);
         }
+        \App\Core\Migrator::markAllApplied();
         file_put_contents(self::lockFile(), 'Instalado em ' . date('c') . PHP_EOL);
     }
 }

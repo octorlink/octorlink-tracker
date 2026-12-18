@@ -83,3 +83,20 @@ volume esperado, as consultas são leves (tabelas pequenas, com índices).
 - **Novo cadastro no painel**: adicione a tabela em `schema.sql` e a definição em
   `app/Controllers/Admin/resources.php`; o motor `Crud.php` gera lista, formulário e ações.
 - **Novo texto editável**: insira um registro em `content_blocks` e use `t('chave')` na view.
+
+## Versão 2.0 (segunda etapa)
+
+- **Rotas novas**: `/planos/{slug}/` (página de cada plano), `/blog/` (lista, paginação `?pagina=`),
+  `/blog/{slug}/` (artigo), `POST /contato/enviar` (formulário), `/admin/{paginas|banners|planos|blog}/{id}/visualizar`
+  (pré-visualização), `/admin/contatos`, `/admin/backup`.
+- **Tabelas novas**: `posts` (blog, com SEO próprio), `leads` (formulário; IP guardado só como hash
+  SHA-256 com a chave da aplicação) e `migrations` (controle de atualizações do banco).
+- **Migrações**: arquivos em `database/migrations/` aplicados por `App\Core\Migrator` (painel ou
+  `php bin/migrate.php`). A instalação nova marca todas como aplicadas, pois `schema.sql` já está completo.
+- **Backup**: `App\Core\Backup` gera o SQL (estrutura + dados) e o `.zip` com as imagens; a
+  restauração valida o arquivo, aceita só imagens dentro de `uploads/` e salva antes um backup de
+  segurança em `storage/backups/`.
+- **Eventos GA4**: `public/assets/js/site.js` envia `whatsapp_click`, `plan_contract_click`,
+  `view_plans`, `generate_lead` e `phone_click` ao `gtag` (GA4 direto) ou ao `dataLayer` (GTM).
+- **Schema.org**: `Organization` sem endereço cadastrado; `LocalBusiness` com endereço. `Product`
+  só em planos com preço.

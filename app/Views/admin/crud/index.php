@@ -89,8 +89,8 @@ $fmt = function ($col, $type, $row) use ($r, $pages, $t) {
               <button class="icon-btn" type="submit" title="Duplicar"><?= icon('copy') ?><span class="sr-only">Duplicar</span></button>
             </form>
             <?php endif; ?>
-            <?php if ($key === 'paginas' && $row['status'] === 'published'): ?>
-              <a class="icon-btn" href="<?= e(page_url($row['slug'])) ?>" target="_blank" rel="noopener" title="Ver no site"><?= icon('eye') ?><span class="sr-only">Ver no site</span></a>
+            <?php if (!empty($r['preview'])): ?>
+              <a class="icon-btn" href="/admin/<?= e($key) ?>/<?= (int) $row['id'] ?>/visualizar" target="_blank" rel="noopener" title="Visualizar"><?= icon('eye') ?><span class="sr-only">Visualizar</span></a>
             <?php endif; ?>
             <?php if (!($key === 'paginas' && $row['slug'] === '')): ?>
             <form method="post" action="/admin/<?= e($key) ?>/<?= (int) $row['id'] ?>/excluir" class="inline" data-confirm="Excluir este <?= e($r['singular']) ?>? Esta ação não pode ser desfeita.">

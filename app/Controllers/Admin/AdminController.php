@@ -20,34 +20,52 @@ class AdminController
     {
         return [
             'whatsapp' => [
-                'title' => 'WhatsApp', 'icon' => 'whatsapp',
-                'description' => 'Número e mensagens automáticas usadas em todos os botões de WhatsApp do site.',
+                'title' => 'WhatsApp e links', 'icon' => 'whatsapp',
+                'description' => 'Números, mensagens automáticas e links usados em todos os botões do site. Mudou aqui, muda no site inteiro.',
+                'sections' => [
+                    'WhatsApp' => ['whatsapp_number', 'whatsapp_number_secondary', 'whatsapp_secondary_label', 'whatsapp_float_label'],
+                    'Mensagens automáticas' => ['whatsapp_msg_default', 'whatsapp_msg_carro', 'whatsapp_msg_moto', 'whatsapp_msg_frota', 'whatsapp_msg_plan'],
+                    'Botões e links' => ['quote_link', 'contact_phone', 'contact_email', 'instagram_url', 'facebook_url', 'octorlink_site_url'],
+                ],
                 'fields' => [
-                    'whatsapp_number' => ['label' => 'Número do WhatsApp (com DDD)', 'type' => 'text', 'required' => true, 'help' => 'Ex.: 73 98226-4379. O código do Brasil (55) é adicionado automaticamente.'],
-                    'whatsapp_msg_default' => ['label' => 'Mensagem inicial (geral)', 'type' => 'textarea', 'rows' => 2],
+                    'whatsapp_number' => ['label' => 'WhatsApp principal (com DDD)', 'type' => 'text', 'required' => true, 'help' => 'Ex.: 73 98226-4379. O código do Brasil (55) é adicionado automaticamente. Usado em todos os botões.'],
+                    'whatsapp_number_secondary' => ['label' => 'WhatsApp secundário (opcional)', 'type' => 'text', 'help' => 'Aparece no rodapé como segundo contato. Vazio = não aparece.'],
+                    'whatsapp_secondary_label' => ['label' => 'Nome do WhatsApp secundário', 'type' => 'text', 'placeholder' => 'Ex.: suporte'],
+                    'whatsapp_float_label' => ['label' => 'Texto do botão flutuante', 'type' => 'text'],
+                    'whatsapp_msg_default' => ['label' => 'Mensagem automática (geral)', 'type' => 'textarea', 'rows' => 2],
                     'whatsapp_msg_carro' => ['label' => 'Mensagem para carros', 'type' => 'textarea', 'rows' => 2],
                     'whatsapp_msg_moto' => ['label' => 'Mensagem para motos', 'type' => 'textarea', 'rows' => 2],
                     'whatsapp_msg_frota' => ['label' => 'Mensagem para frotas', 'type' => 'textarea', 'rows' => 2],
-                    'whatsapp_msg_plan' => ['label' => 'Mensagem padrão dos planos', 'type' => 'textarea', 'rows' => 2, 'help' => '{plano} vira o nome do plano e {preco} o preço. Cada plano pode ter mensagem própria.'],
-                    'whatsapp_float_label' => ['label' => 'Texto do botão flutuante', 'type' => 'text'],
+                    'whatsapp_msg_plan' => ['label' => 'Mensagem padrão dos planos', 'type' => 'textarea', 'rows' => 2, 'help' => '{plano} vira o nome do plano e {preco} o preço. Cada plano pode ter mensagem e link próprios em Planos > Botão de contratação.'],
+                    'quote_link' => ['label' => 'Link do botão "Orçamento" (cabeçalho)', 'type' => 'link', 'help' => 'Vazio = abre o WhatsApp principal. Aceita /pagina/ ou https://'],
+                    'contact_phone' => ['label' => 'Telefone', 'type' => 'text', 'help' => 'Vira link de ligação no site.'],
+                    'contact_email' => ['label' => 'E-mail', 'type' => 'email'],
+                    'instagram_url' => ['label' => 'Instagram (link)', 'type' => 'url'],
+                    'facebook_url' => ['label' => 'Facebook (link)', 'type' => 'url'],
+                    'octorlink_site_url' => ['label' => 'Site institucional OctorLink', 'type' => 'url'],
                 ],
             ],
             'contato' => [
-                'title' => 'Contato', 'icon' => 'mail',
-                'description' => 'Informações comerciais exibidas no rodapé e nos dados estruturados para o Google.',
+                'title' => 'Empresa e contato', 'icon' => 'mail',
+                'description' => 'Dados da empresa exibidos no rodapé e nos dados estruturados para o Google. Preencha somente informações verdadeiras: o endereço só deve ser informado se houver atendimento no local.',
+                'sections' => [
+                    'Empresa' => ['company_name', 'company_cnpj', 'company_description'],
+                    'Endereço e horário' => ['contact_address', 'contact_city', 'contact_state', 'contact_zip', 'business_hours'],
+                    'Menu e rodapé' => ['nav_extra_links'],
+                    'Formulário de contato' => ['lead_form_enabled', 'leads_notify_email'],
+                ],
                 'fields' => [
-                    'contact_phone' => ['label' => 'Telefone', 'type' => 'text'],
-                    'contact_email' => ['label' => 'E-mail', 'type' => 'email'],
-                    'contact_address' => ['label' => 'Endereço (rua, número, bairro)', 'type' => 'text'],
+                    'company_name' => ['label' => 'Nome da empresa', 'type' => 'text'],
+                    'company_cnpj' => ['label' => 'CNPJ', 'type' => 'text'],
+                    'company_description' => ['label' => 'Descrição institucional', 'type' => 'textarea', 'rows' => 3, 'help' => 'Usada nos dados estruturados (Google). O texto do rodapé fica em Textos > Rodapé.'],
+                    'contact_address' => ['label' => 'Endereço (rua, número, bairro)', 'type' => 'text', 'help' => 'Com endereço preenchido, o site passa a se apresentar ao Google como negócio local (LocalBusiness).'],
                     'contact_city' => ['label' => 'Cidade', 'type' => 'text'],
                     'contact_state' => ['label' => 'Estado (UF)', 'type' => 'text'],
                     'contact_zip' => ['label' => 'CEP', 'type' => 'text'],
                     'business_hours' => ['label' => 'Horário de atendimento', 'type' => 'text', 'placeholder' => 'Ex.: Segunda a sexta, 8h às 18h'],
-                    'company_name' => ['label' => 'Nome da empresa', 'type' => 'text'],
-                    'company_cnpj' => ['label' => 'CNPJ', 'type' => 'text'],
-                    'instagram_url' => ['label' => 'Instagram (link)', 'type' => 'url'],
-                    'facebook_url' => ['label' => 'Facebook (link)', 'type' => 'url'],
-                    'octorlink_site_url' => ['label' => 'Site da internet OctorLink', 'type' => 'url'],
+                    'nav_extra_links' => ['label' => 'Links extras do menu', 'type' => 'textarea', 'rows' => 3, 'help' => 'Um por linha, no formato: Texto | /endereco/ (ou https://...). As páginas com "mostrar no menu" entram sozinhas.'],
+                    'lead_form_enabled' => ['label' => 'Mostrar formulário "Quero ser contatado" no site', 'type' => 'checkbox', 'default' => '1'],
+                    'leads_notify_email' => ['label' => 'Avisar novos contatos neste e-mail (opcional)', 'type' => 'email', 'help' => 'Depende do envio de e-mails da hospedagem. Os contatos sempre ficam salvos em Contatos recebidos.'],
                 ],
             ],
             'configuracoes' => [
@@ -112,6 +130,12 @@ class AdminController
 
         if ($section === '') { $this->dashboard(); return; }
 
+        // Pré-visualização no layout do site (antes de publicar)
+        if ($method === 'GET' && ctype_digit($a) && $b === 'visualizar' && in_array($section, ['paginas', 'banners', 'planos', 'blog'], true)) {
+            $this->preview($section, (int) $a);
+            return;
+        }
+
         // Cadastros genéricos (planos, banners, páginas, perguntas...)
         if ($crud->has($section)) {
             if ($method === 'GET' && $a === '') { $crud->index($section); return; }
@@ -137,6 +161,8 @@ class AdminController
             case 'seo-paginas': $this->seoOverview(); return;
             case 'conta':   $this->account($method); return;
             case 'historico': Auth::requireAdmin(); $this->audit(); return;
+            case 'contatos': $this->leads($method, $a, $b); return;
+            case 'backup':  Auth::requireAdmin(); $this->backup($method, $a); return;
         }
 
         http_response_code(404);
@@ -182,6 +208,11 @@ class AdminController
             'clicks7' => (int) DB::value('SELECT COUNT(*) FROM whatsapp_clicks WHERE clicked_at >= ?', [$since7]),
             'clicks30' => (int) DB::value('SELECT COUNT(*) FROM whatsapp_clicks WHERE clicked_at >= ?', [$since30]),
             'banners' => (int) DB::value('SELECT COUNT(*) FROM banners WHERE active = 1'),
+            'plans_off' => (int) DB::value("SELECT COUNT(*) FROM plans WHERE status <> 'published'"),
+            'pages_draft' => (int) DB::value("SELECT COUNT(*) FROM pages WHERE status <> 'published'"),
+            'posts' => (int) DB::value("SELECT COUNT(*) FROM posts WHERE status = 'published'"),
+            'leads30' => (int) DB::value('SELECT COUNT(*) FROM leads WHERE created_at >= ?', [$since30]),
+            'leads_new' => (int) DB::value("SELECT COUNT(*) FROM leads WHERE status = 'novo'"),
         ];
         $byDay = DB::all('SELECT DATE(clicked_at) d, COUNT(*) n FROM whatsapp_clicks WHERE clicked_at >= ? GROUP BY DATE(clicked_at)', [$since30]);
         $days = [];
@@ -198,6 +229,8 @@ class AdminController
         if (whatsapp_number() === '') { $warnings[] = ['O número de WhatsApp não está configurado. Os botões do site não vão funcionar.', '/admin/whatsapp']; }
         if ($stats['plans_active'] === 0) { $warnings[] = ['Nenhum plano publicado. A seção de planos do site está vazia.', '/admin/planos']; }
         if (setting('robots_allow_indexing', '1') !== '1') { $warnings[] = ['A indexação no Google está desligada.', '/admin/seo']; }
+        if ($stats['leads_new'] > 0) { $warnings[] = [$stats['leads_new'] . ' contato(s) novo(s) pelo formulário do site aguardando retorno.', '/admin/contatos?status=novo']; }
+        if (Auth::isAdmin() && \App\Core\Migrator::pending()) { $warnings[] = ['Há atualização do banco de dados pendente.', '/admin/backup']; }
         if (is_file(PUBLIC_PATH . '/instalar.php')) { $warnings[] = ['Remova o arquivo de instalação do servidor.', null]; }
 
         $recent = DB::all('SELECT a.*, u.name user_name FROM audit_log a LEFT JOIN users u ON u.id = a.user_id ORDER BY a.id DESC LIMIT 8');
@@ -213,7 +246,7 @@ class AdminController
         $errors = [];
         $values = [];
         foreach ($group['fields'] as $name => $f) {
-            $values[$name] = Settings::get($name, '');
+            $values[$name] = Settings::get($name, $f['default'] ?? '');
         }
         if ($method === 'POST') {
             foreach ($group['fields'] as $name => $f) {
@@ -244,8 +277,11 @@ class AdminController
                     if ($type === 'url' && $v !== '' && !preg_match('~^https?://~i', $v)) {
                         $errors[$name] = $f['label'] . ': use um link completo começando com https://';
                     }
+                    if ($type === 'link' && $v !== '' && !(preg_match('~^https?://~i', $v) || ($v[0] === '/' && strpos($v, '//') !== 0))) {
+                        $errors[$name] = $f['label'] . ': use um endereço começando com / ou https://';
+                    }
                 }
-                if ($name === 'whatsapp_number' && $v !== '') {
+                if (in_array($name, ['whatsapp_number', 'whatsapp_number_secondary'], true) && $v !== '') {
                     $digits = preg_replace('/\D+/', '', $v);
                     if (strlen($digits) < 10 || strlen($digits) > 13) {
                         $errors[$name] = 'Número de WhatsApp inválido. Informe DDD + número.';
@@ -445,8 +481,25 @@ class AdminController
     // -----------------------------------------------------------------
     private function seoOverview()
     {
-        $rows = DB::all('SELECT * FROM pages ORDER BY menu_order, id');
-        View::render('admin/seo', ['rows' => $rows, 'title' => 'SEO das páginas'], 'admin/layout');
+        $allow = setting('robots_allow_indexing', '1') === '1';
+        $suffix = setting('title_suffix', ' | OctorLink Tracker');
+        $rows = [];
+        foreach (DB::all('SELECT * FROM pages ORDER BY menu_order, id') as $p) {
+            $rows[] = ['type' => 'Página', 'name' => $p['title'], 'url' => page_url($p['slug']), 'seo_title' => $p['seo_title'], 'auto_title' => $p['title'] . $suffix,
+                'meta' => $p['meta_description'], 'h1' => $p['h1'], 'keyword' => $p['focus_keyword'], 'published' => $p['status'] === 'published',
+                'index' => (int) $p['robots_index'] === 1 && $allow, 'follow' => (int) $p['robots_follow'] === 1, 'edit' => '/admin/paginas/' . $p['id'] . '#seo'];
+        }
+        foreach (DB::all('SELECT * FROM plans ORDER BY sort_order, id') as $p) {
+            $rows[] = ['type' => 'Plano', 'name' => $p['name'], 'url' => \App\Models\Plan::url($p), 'seo_title' => $p['seo_title'], 'auto_title' => 'Página do plano (automático)',
+                'meta' => $p['meta_description'], 'h1' => '(automático)', 'keyword' => '', 'published' => $p['status'] === 'published',
+                'index' => $allow, 'follow' => true, 'edit' => '/admin/planos/' . $p['id']];
+        }
+        foreach (DB::all('SELECT * FROM posts ORDER BY published_at DESC, id DESC') as $p) {
+            $rows[] = ['type' => 'Blog', 'name' => $p['title'], 'url' => page_url('blog/' . $p['slug']), 'seo_title' => $p['seo_title'], 'auto_title' => $p['title'] . $suffix,
+                'meta' => $p['meta_description'], 'h1' => $p['title'], 'keyword' => $p['focus_keyword'], 'published' => $p['status'] === 'published',
+                'index' => (int) $p['robots_index'] === 1 && $allow, 'follow' => (int) $p['robots_follow'] === 1, 'edit' => '/admin/blog/' . $p['id']];
+        }
+        View::render('admin/seo', ['rows' => $rows, 'title' => 'SEO'], 'admin/layout');
     }
 
     // -----------------------------------------------------------------
@@ -475,6 +528,182 @@ class AdminController
             }
         }
         View::render('admin/account', ['errors' => $errors, 'title' => 'Minha conta'], 'admin/layout');
+    }
+
+    // -----------------------------------------------------------------
+    // Pré-visualização: mostra o conteúdo salvo (mesmo em rascunho/inativo)
+    // exatamente como ficará no site, com aviso e sem indexação.
+    // -----------------------------------------------------------------
+    private function preview($section, $id)
+    {
+        header_remove('Content-Security-Policy');
+        header('Content-Security-Policy: frame-ancestors \'none\'');
+        $site = new \App\Controllers\Site\SiteController();
+        $statusLabel = function ($st) { return $st === 'published' ? 'publicado' : ($st === 'inactive' ? 'inativo' : 'rascunho'); };
+
+        if ($section === 'paginas') {
+            $page = DB::one('SELECT * FROM pages WHERE id = ?', [$id]);
+            if (!$page) { $this->notFoundAdmin(); return; }
+            $page['robots_index'] = 0;
+            $site->render($page, ['preview' => 'Página "' . $page['title'] . '" (' . $statusLabel($page['status']) . ')']);
+            return;
+        }
+        if ($section === 'banners') {
+            $banner = DB::one('SELECT * FROM banners WHERE id = ?', [$id]);
+            if (!$banner) { $this->notFoundAdmin(); return; }
+            $page = $banner['page_id'] ? DB::one('SELECT * FROM pages WHERE id = ?', [$banner['page_id']]) : null;
+            $page = $page ?: DB::one("SELECT * FROM pages WHERE slug = ''");
+            $page['robots_index'] = 0;
+            $site->render($page, ['banners' => [$banner], 'preview' => 'Banner "' . ($banner['title'] ?: '#' . $banner['id']) . '" (' . ((int) $banner['active'] ? 'ativo' : 'inativo') . ')']);
+            return;
+        }
+        if ($section === 'planos') {
+            $plan = \App\Models\Plan::find($id);
+            if (!$plan) { $this->notFoundAdmin(); return; }
+            list($page, $opt) = $site->planPageData($plan, 'Plano "' . $plan['name'] . '" (' . $statusLabel($plan['status']) . ')');
+            $page['robots_index'] = 0;
+            $site->render($page, $opt);
+            return;
+        }
+        $post = DB::one('SELECT * FROM posts WHERE id = ?', [$id]);
+        if (!$post) { $this->notFoundAdmin(); return; }
+        $site->renderPost($post, 'Artigo "' . $post['title'] . '" (' . $statusLabel($post['status']) . ')');
+    }
+
+    private function notFoundAdmin()
+    {
+        http_response_code(404);
+        View::render('admin/notfound', ['title' => 'Página não encontrada'], 'admin/layout');
+    }
+
+    // -----------------------------------------------------------------
+    // Contatos recebidos pelo formulário do site
+    // -----------------------------------------------------------------
+    private function leads($method, $a, $b)
+    {
+        if ($method === 'POST' && ctype_digit($a) && $b === 'status') {
+            $lead = DB::one('SELECT id, status FROM leads WHERE id = ?', [(int) $a]);
+            if ($lead) {
+                $new = $lead['status'] === 'novo' ? 'atendido' : 'novo';
+                DB::exec('UPDATE leads SET status = ? WHERE id = ?', [$new, $lead['id']]);
+                audit('update', 'leads', $lead['id'], 'Contato marcado como ' . $new);
+            }
+            redirect('/admin/contatos' . (isset($_POST['filtro']) && $_POST['filtro'] !== '' ? '?status=' . rawurlencode($_POST['filtro']) : ''));
+        }
+        if ($method === 'POST' && ctype_digit($a) && $b === 'excluir') {
+            DB::delete('leads', (int) $a);
+            audit('delete', 'leads', (int) $a, 'Contato excluído');
+            flash('success', 'Contato excluído.');
+            redirect('/admin/contatos');
+        }
+        $status = in_array($_GET['status'] ?? '', ['novo', 'atendido'], true) ? $_GET['status'] : '';
+        $where = $status !== '' ? 'WHERE status = ?' : '';
+        $params = $status !== '' ? [$status] : [];
+        $interests = \App\Controllers\Site\SiteController::leadInterests();
+
+        if (($_GET['exportar'] ?? '') === 'csv') {
+            $rows = DB::all("SELECT created_at, name, phone, email, interest, message, page_path, utm_source, utm_medium, utm_campaign, status FROM leads {$where} ORDER BY id DESC", $params);
+            header('Content-Type: text/csv; charset=utf-8');
+            header('Content-Disposition: attachment; filename="contatos-site-' . date('Y-m-d') . '.csv"');
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Data', 'Nome', 'Telefone', 'E-mail', 'Interesse', 'Mensagem', 'Página', 'utm_source', 'utm_medium', 'utm_campaign', 'Status'], ';');
+            foreach ($rows as $r) {
+                $r['interest'] = $interests[$r['interest']] ?? $r['interest'];
+                $r = array_map(function ($v) { return preg_match('/^[=+\-@]/', (string) $v) ? "'" . $v : $v; }, $r);
+                fputcsv($out, array_values($r), ';');
+            }
+            fclose($out);
+            audit('export', 'leads', null, 'Exportou contatos (CSV)');
+            return;
+        }
+        $rows = DB::all("SELECT * FROM leads {$where} ORDER BY id DESC LIMIT 300", $params);
+        $counts = ['novo' => (int) DB::value("SELECT COUNT(*) FROM leads WHERE status = 'novo'"), 'atendido' => (int) DB::value("SELECT COUNT(*) FROM leads WHERE status = 'atendido'")];
+        View::render('admin/leads', compact('rows', 'status', 'counts', 'interests') + ['title' => 'Contatos recebidos'], 'admin/layout');
+    }
+
+    // -----------------------------------------------------------------
+    // Backup, restauração e atualização do banco
+    // -----------------------------------------------------------------
+    private function backup($method, $a)
+    {
+        @set_time_limit(300);
+        if ($method === 'POST' && $a === 'baixar') {
+            $file = \App\Core\Backup::createZip();
+            audit('export', 'backup', null, 'Baixou backup completo');
+            header('Content-Type: ' . (substr($file, -4) === '.zip' ? 'application/zip' : 'application/sql'));
+            header('Content-Disposition: attachment; filename="' . basename($file) . '"');
+            header('Content-Length: ' . filesize($file));
+            readfile($file);
+            @unlink($file);
+            return;
+        }
+        if ($method === 'POST' && $a === 'salvar') {
+            $file = \App\Core\Backup::createZip(\App\Core\Backup::DIR, 'manual');
+            \App\Core\Backup::prune();
+            audit('create', 'backup', null, 'Backup salvo no servidor: ' . basename($file));
+            flash('success', 'Backup salvo no servidor: ' . basename($file));
+            redirect('/admin/backup');
+        }
+        if ($method === 'POST' && $a === 'migrar') {
+            try {
+                $safety = \App\Core\Backup::createZip(\App\Core\Backup::DIR, 'antes-da-atualizacao');
+                $applied = \App\Core\Migrator::run();
+                audit('update', 'backup', null, 'Atualizações aplicadas: ' . implode(', ', $applied));
+                flash('success', $applied ? 'Banco atualizado (' . implode(', ', $applied) . '). Backup de segurança: ' . basename($safety) : 'Nenhuma atualização pendente.');
+            } catch (\Throwable $e) {
+                error_log('migrate: ' . $e->getMessage());
+                flash('error', 'A atualização falhou: ' . $e->getMessage() . ' Restaure o backup de segurança se necessário.');
+            }
+            redirect('/admin/backup');
+        }
+        if ($method === 'POST' && $a === 'restaurar') {
+            $user = DB::one('SELECT * FROM users WHERE id = ?', [Auth::id()]);
+            if (!password_verify((string) ($_POST['password'] ?? ''), $user['password_hash'])) {
+                flash('error', 'Senha incorreta. Nada foi alterado.');
+                redirect('/admin/backup');
+            }
+            if (empty($_POST['confirmar'])) {
+                flash('error', 'Marque a confirmação para restaurar.');
+                redirect('/admin/backup');
+            }
+            $f = $_FILES['arquivo'] ?? null;
+            if (!$f || $f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+                flash('error', 'Envie o arquivo de backup (.zip ou .sql).');
+                redirect('/admin/backup');
+            }
+            try {
+                $safety = \App\Core\Backup::createZip(\App\Core\Backup::DIR, 'antes-da-restauracao');
+                \App\Core\Backup::prune();
+                list($n, $imgs) = \App\Core\Backup::restore($f['tmp_name'], $f['name']);
+                // O backup pode ser de uma versão anterior: aplica as atualizações pendentes
+                $applied = \App\Core\Migrator::run();
+                \App\Core\Settings::set('_restored_at', date('Y-m-d H:i:s'));
+                audit('update', 'backup', null, 'Backup restaurado (' . $n . ' comandos, ' . $imgs . ' imagens)');
+                flash('success', "Backup restaurado: {$n} comandos e {$imgs} imagens." . ($applied ? ' Atualizações aplicadas: ' . implode(', ', $applied) . '.' : '') . ' Backup de segurança do estado anterior: ' . basename($safety));
+            } catch (\Throwable $e) {
+                error_log('restore: ' . $e->getMessage());
+                flash('error', 'Não foi possível restaurar: ' . $e->getMessage() . ' Se algo ficou diferente, restaure o backup de segurança listado abaixo.');
+            }
+            redirect('/admin/backup');
+        }
+        if ($method === 'GET' && $a === 'arquivo') {
+            $name = basename((string) ($_GET['nome'] ?? ''));
+            $path = \App\Core\Backup::DIR . '/' . $name;
+            if (!preg_match('/^[a-z0-9\-]+\.(zip|sql)$/', $name) || !is_file($path)) {
+                $this->notFoundAdmin();
+                return;
+            }
+            header('Content-Type: application/octet-stream');
+            header('Content-Disposition: attachment; filename="' . $name . '"');
+            header('Content-Length: ' . filesize($path));
+            readfile($path);
+            return;
+        }
+        View::render('admin/backup', [
+            'pending' => \App\Core\Migrator::pending(), 'stored' => \App\Core\Backup::stored(),
+            'hasZip' => class_exists('ZipArchive'), 'title' => 'Backup e atualização',
+        ], 'admin/layout');
     }
 
     private function audit()

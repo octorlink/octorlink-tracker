@@ -2,29 +2,34 @@
 use App\Core\Auth;
 $user = Auth::user();
 $current = '/' . trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+// Menu principal (ordem combinada com a OctorLink) e "Mais opções"
 $nav = [
-    ['Início', '/admin', 'home'],
+    ['Dashboard', '/admin', 'home'],
     ['Planos', '/admin/planos', 'tag'],
     ['Banners', '/admin/banners', 'layers'],
-    ['Textos', '/admin/textos', 'type'],
-    ['Benefícios', '/admin/beneficios', 'check'],
+    ['Páginas', '/admin/paginas', 'file'],
+    ['SEO', '/admin/seo-paginas', 'search'],
+    ['WhatsApp e links', '/admin/whatsapp', 'whatsapp'],
     ['Imagens', '/admin/imagens', 'image'],
     ['Perguntas frequentes', '/admin/perguntas', 'help'],
-    ['Depoimentos', '/admin/depoimentos', 'star'],
-    ['Páginas', '/admin/paginas', 'file'],
-    '—SEO',
-    ['SEO das páginas', '/admin/seo-paginas', 'search'],
-    ['SEO geral', '/admin/seo', 'settings'],
-    ['Redirecionamentos 301', '/admin/redirecionamentos', 'redirect'],
-    '—Contato e conversão',
-    ['WhatsApp', '/admin/whatsapp', 'whatsapp'],
-    ['Cliques no WhatsApp', '/admin/cliques', 'chart'],
-    ['Contato', '/admin/contato', 'mail'],
+    ['Blog', '/admin/blog', 'book'],
 ];
 if (Auth::isAdmin()) {
-    $nav[] = '—Administração';
     $nav[] = ['Configurações', '/admin/configuracoes', 'settings'];
+}
+$newLeads = (int) App\Core\DB::value("SELECT COUNT(*) FROM leads WHERE status = 'novo'");
+$nav[] = '—Mais opções';
+$nav[] = ['Contatos recebidos' . ($newLeads ? " ({$newLeads})" : ''), '/admin/contatos', 'mail'];
+$nav[] = ['Cliques no WhatsApp', '/admin/cliques', 'chart'];
+$nav[] = ['Empresa e contato', '/admin/contato', 'map-pin'];
+$nav[] = ['Textos do site', '/admin/textos', 'type'];
+$nav[] = ['Benefícios', '/admin/beneficios', 'check'];
+$nav[] = ['Depoimentos', '/admin/depoimentos', 'star'];
+$nav[] = ['SEO geral', '/admin/seo', 'settings'];
+$nav[] = ['Redirecionamentos 301', '/admin/redirecionamentos', 'redirect'];
+if (Auth::isAdmin()) {
     $nav[] = ['Usuários', '/admin/usuarios', 'users'];
+    $nav[] = ['Backup e atualização', '/admin/backup', 'download'];
     $nav[] = ['Histórico', '/admin/historico', 'clock'];
 }
 $isActive = function ($href) use ($current) {

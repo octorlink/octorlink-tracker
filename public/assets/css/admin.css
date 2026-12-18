@@ -266,3 +266,4 @@ input:focus, select:focus, textarea:focus { border-color: var(--purple); }
 .auth-card .form { display: grid; gap: 14px; }
 .auth-card .small { text-align: center; margin-top: 18px; }
 .auth-card ol { padding-left: 20px; }
+.empty-note { padding: 20px; margin: 0; }

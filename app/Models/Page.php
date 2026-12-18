@@ -39,6 +39,6 @@ class Page
     public static function isReserved($slug)
     {
         $first = explode('/', $slug)[0];
-        return in_array($first, ['admin', 'assets', 'uploads', 'whatsapp', 'sitemap.xml', 'robots.txt', 'instalar'], true);
+        return in_array($first, ['admin', 'assets', 'uploads', 'whatsapp', 'sitemap.xml', 'robots.txt', 'instalar', 'planos', 'blog', 'contato', 'fonts'], true);
     }
 }
