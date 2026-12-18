@@ -309,7 +309,10 @@ def post_form(t, **kw):
          'seo_title': '', 'meta_description': '', 'canonical_url': '', 'robots_index': '1', 'robots_follow': '1', 'create_redirect': '1',
          'og_title': '', 'og_description': '', 'og_image_id': ''}
     d.update(kw); return d
-check('Sem artigos, o menu não mostra o Blog', 'href="/blog/"' not in public('/').text)
+h = public('/blog/').text
+check('Artigos iniciais publicados aparecem no blog e no menu', h.count('class="post-card"') >= 6 and 'href="/blog/"' in public('/').text)
+h = public('/blog/como-funciona-rastreador-veicular-gps/').text
+check('Artigo inicial: H1, SEO Title, BlogPosting e links internos', h.count('<h1') == 1 and '<title>Como funciona um rastreador veicular com GPS | OctorLink Tracker</title>' in h and 'BlogPosting' in ld_types(h) and 'href="/como-funciona/"' in h)
 t = token(s, '/admin/blog/novo')
 r = s.post(BASE + '/admin/blog/salvar', data=post_form(t), allow_redirects=False)
 bid = id_from_location(r)

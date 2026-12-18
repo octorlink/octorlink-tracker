@@ -292,6 +292,11 @@ return function () {
         DB::insert('faqs', ['question' => $f[0], 'answer' => $f[1], 'page_id' => null, 'active' => 1, 'sort_order' => $i]);
     }
 
+    // Artigos iniciais do blog
+    foreach (require __DIR__ . '/seed_posts.php' as $post) {
+        DB::insert('posts', $post + ['author_name' => 'Equipe OctorLink', 'status' => 'published', 'robots_index' => 1, 'robots_follow' => 1]);
+    }
+
     // FAQ específica de frotas
     if (isset($pageIds['rastreamento-de-frotas'])) {
         $fleetFaqs = [

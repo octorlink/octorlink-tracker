@@ -22,6 +22,8 @@ As instalações novas já saem com o banco completo e não precisam disto.
 |---|---|
 | `database/migrations/002_segunda_etapa.sql` | Campos novos em páginas (`robots_follow`, `focus_keyword`) e planos (`category`, `icon`, `button_text`, `contract_link`, `seo_title`, `meta_description`, preço mensal opcional para "sob consulta"); tabelas `posts` (blog), `leads` (formulário) e `migrations`; troca da URL de Eunápolis para `/rastreador-veicular-em-eunapolis/` com 301 da antiga. |
 
+| `database/migrations/003_artigos_blog.sql` | Publica os 6 artigos iniciais do blog (só se o endereço do artigo ainda não existir). Depois, edite ou despublique pelo painel em Blog. |
+
 Cada migração roda uma única vez (fica registrada na tabela `migrations`).
 
 ## Restaurar um backup
