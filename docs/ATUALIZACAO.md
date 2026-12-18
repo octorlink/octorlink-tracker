@@ -25,6 +25,7 @@ As instalações novas já saem com o banco completo e não precisam disto.
 | `database/migrations/003_artigos_blog.sql` | Publica os 6 artigos iniciais do blog (só se o endereço do artigo ainda não existir). Depois, edite ou despublique pelo painel em Blog. |
 | `database/migrations/004_planos_dezembro.sql` | Atualiza os 9 planos (ordem, descrições, benefícios, preços e preço de cliente fibra com R$ 10,00 a menos, editável por plano), ajusta os textos de preço para "a partir de" e tira o formulário de contato do site (religa em Empresa e contato). Substitui os dados atuais desses planos. |
 | `database/migrations/005_app_rodape.sql` | Adiciona os links do aplicativo no rodapé (Google Play já preenchido; App Store vazio até ser informado). |
+| `database/migrations/006_app_ios.sql` | Preenche o link do aplicativo na App Store (iPhone), se o campo ainda estiver vazio. |
 
 Cada migração roda uma única vez (fica registrada na tabela `migrations`).
 

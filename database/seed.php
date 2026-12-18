@@ -38,7 +38,7 @@ return function () {
         'whatsapp_float_label'    => 'Fale no WhatsApp',
         'lead_form_enabled'       => '0',
         'app_android_url'         => 'https://play.google.com/store/apps/details?id=br.com.rs.painel',
-        'app_ios_url'             => '',
+        'app_ios_url'             => 'https://apps.apple.com/br/app/octorlink-tracker/id6761153144',
         'contact_phone'           => '(73) 98226-4379',
         'contact_email'           => 'contato@octorlink.com',
         'contact_address'         => '',
